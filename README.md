@@ -1,11 +1,10 @@
-# BrainMix 5 — Cloudflare Pages
+# BrainMix 5 — Cloudflare Worker
 
-## Запуск (5 хвилин)
-1. Cloudflare → Workers & Pages → KV → Create namespace, назва `brainmix`.
-2. Workers & Pages → Create → Pages → Upload assets → завантажити цю папку (zip) .
-3. Pages-проєкт → Settings → Bindings → Add → KV namespace: змінна **BM** = `brainmix`.
-4. Settings → Variables → додати **SECRET** = будь-який довгий випадковий рядок.
-5. Redeploy. Готово.
+## Запуск
+1. Залий папку в GitHub-репозиторій (корінь = ця папка, де лежить wrangler.jsonc).
+2. Cloudflare → Workers & Pages → Create → Import repository. Deploy command: `npx wrangler deploy` (за замовчуванням).
+3. KV-база `BM` створюється автоматично. Якщо ні: Storage & Databases → KV → Create, потім у wrangler.jsonc: `{ "binding": "BM", "id": "ТВІЙ_ID" }`.
+4. Worker → Settings → Variables and Secrets → додати Secret **SECRET** = довгий випадковий рядок.
 
 ## Паролі вчителів (лише на сервері: functions/api/[[path]].js)
 | Предмет | Пароль | Права |
