@@ -23,7 +23,7 @@ export async function onRequest({request:req,env,params}){
  const lb=JSON.parse(await K.get('lb')||'{}');
  const sv=()=>K.put('db',JSON.stringify(db)),sl=()=>K.put('lb',JSON.stringify(lb));
  const gu=async n=>{const u=JSON.parse(await K.get('u:'+n)||'null');if(u&&(typeof u.eq!=='object'||!u.eq))u.eq={};return u},su=(n,u)=>K.put('u:'+n,JSON.stringify(u));
- const pub=u=>({nick:u.nick,coins:u.coins,xp:u.xp,own:u.own,eq:u.eq,st:u.st});
+ const pub=u=>({nick:u.nick,coins:u.coins,xp:u.xp,own:u.own,eq:u.eq,st:u.st,lang:u.lang});
  const can=s=>A&&A.r==='t'&&(A.s==='admin'||A.s===s),adm=A&&A.r==='t'&&A.s==='admin';
  const sync=(u)=>{lb[u.nick]={c:u.coins,x:u.xp,a:u.eq}};
  const nick=String(body.nick||'').trim().slice(0,16);
@@ -89,6 +89,9 @@ export async function onRequest({request:req,env,params}){
    if(!it)return E('Немає такого товару');
    if(!u.own.includes(it.id)){if(u.coins<it.p)return E('Не вистачає монет');u.coins-=it.p;u.own.push(it.id)}
    if(u.eq[it.s]===it.id)delete u.eq[it.s];else u.eq[it.s]=it.id;sync(u);await su(u.nick,u);await sl();return J({me:pub(u)});}
+  if(path==='wheel'){const d=new Date().toISOString().slice(0,10);if(u.wd===d)return E('Сьогодні вже крутив(ла) — приходь завтра!');
+   const P=[5,10,15,20,30,50,10,5],k=Math.floor(Math.random()*P.length);u.wd=d;u.coins+=P[k];u.xp+=P[k];sync(u);await su(u.nick,u);await sl();return J({k,gain:P[k],me:pub(u)});}
+  if(path==='setlang'){if(!['de','es'].includes(body.lang))return E('?');u.lang=body.lang;await su(u.nick,u);return J({me:pub(u)});}
   if(path==='setlook'){const h=+body.hair;if(Number.isInteger(h)&&h>=0&&h<6)u.eq.hair=h;if(/^#[0-9a-f]{6}$/i.test(body.hc))u.eq.hc=body.hc;sync(u);await su(u.nick,u);await sl();return J({me:pub(u)});}
   if(path==='setcol'){if(!/^#[0-9a-f]{6}$/i.test(body.col))return E('?');u.eq.col=body.col;sync(u);await su(u.nick,u);await sl();return J({me:pub(u)});}
   return E('?');
