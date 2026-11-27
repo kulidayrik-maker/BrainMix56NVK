@@ -45,6 +45,39 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px 8px;border-bottom:1
 .mode:hover{opacity:1;transform:scale(1.04)}.fl{display:inline-block;animation:fl 3s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-12px)}}
 @media(max-width:700px){.shopw{grid-template-columns:1fr}.ga{grid-template-columns:1fr}}
 @media(max-width:600px){.ans{grid-template-columns:1fr}}
+/* Живі аватари: легкий рух героя, окрема анімація улюбленця та одягу */
+.av-svg{overflow:visible;animation:avIdle 2.8s ease-in-out infinite;transform-origin:50% 75%}
+.av-pet{transform-box:fill-box;transform-origin:center;animation:petHop 1.25s ease-in-out infinite}
+.av-outfit{transform-box:fill-box;transform-origin:50% 70%;animation:clothesSway 2.2s ease-in-out infinite}
+.av-hat{transform-box:fill-box;transform-origin:50% 90%;animation:hatWiggle 3s ease-in-out infinite}
+.av-face{transform-box:fill-box;transform-origin:center;animation:glassesShine 3.4s ease-in-out infinite}
+@keyframes avIdle{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-2.5px) rotate(.6deg)}}
+@keyframes petHop{0%,100%{transform:translateY(0) rotate(-5deg)}45%{transform:translateY(-5px) rotate(7deg)}70%{transform:translateY(-1px) rotate(-2deg)}}
+@keyframes clothesSway{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(5deg) translateY(-1px)}}
+@keyframes hatWiggle{0%,80%,100%{transform:rotate(0)}86%{transform:rotate(-9deg)}92%{transform:rotate(7deg)}}
+@keyframes glassesShine{0%,100%{opacity:1}50%{opacity:.78}}
+.shop-icon{display:inline-block;font-size:40px;line-height:1.2}
+.shop-icon.pet-preview{animation:petHop 1.25s ease-in-out infinite}
+.shop-icon.clothes-preview{animation:clothesSway 2.2s ease-in-out infinite}
+.shop-icon.hat-preview{animation:hatWiggle 3s ease-in-out infinite}
+.escape-board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;width:min(100%,520px);margin:14px auto;touch-action:manipulation}
+.escape-cell{aspect-ratio:1;min-width:0;padding:0;border:1px solid #ffffff24;border-radius:10px;background:linear-gradient(145deg,#20c878,#08794e);box-shadow:inset 0 -4px 0 #003d2b66;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;font-size:clamp(17px,4vw,27px);cursor:pointer}
+.escape-cell.safe{background:linear-gradient(145deg,#39e58a,#08794e)}
+.escape-cell.electric{background:linear-gradient(145deg,#ff647a,#9d1439);box-shadow:inset 0 0 14px #ffbccb88;animation:electricPulse .55s ease-in-out infinite alternate}
+.escape-cell.player{outline:3px solid #fff;outline-offset:-3px;z-index:1}
+.escape-cell.robot{background:linear-gradient(145deg,#53657d,#18243a);box-shadow:inset 0 0 12px #9fb6d8}
+.escape-cell.exit{background:linear-gradient(145deg,#ffd76a,#bd6d12)}
+.escape-cell.battery{background:linear-gradient(145deg,#35c9ff,#1263a9)}
+.escape-hud{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.escape-controls{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,48px);justify-content:center;gap:6px;margin:12px auto}
+.escape-controls button{border:1px solid #ffffff2a;border-radius:12px;background:#ffffff14;color:var(--t);font-size:22px;font-weight:900;touch-action:manipulation}
+.escape-controls button:active{background:#8b6cff;transform:scale(.94)}
+.escape-controls .up{grid-column:2}.escape-controls .left{grid-column:1;grid-row:2}.escape-controls .down{grid-column:2;grid-row:2}.escape-controls .right{grid-column:3;grid-row:2}
+.robot-bob{display:inline-block;animation:robotBob .55s ease-in-out infinite alternate}
+@keyframes electricPulse{to{filter:brightness(1.35);box-shadow:inset 0 0 20px #fff9,0 0 9px #ff647a88}}
+@keyframes robotBob{to{transform:translateY(-3px) rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){.av-svg,.av-pet,.av-outfit,.av-hat,.av-face,.shop-icon,.escape-cell.electric,.robot-bob{animation:none!important}}
+@media(max-width:380px){.escape-board{gap:3px}.escape-cell{border-radius:7px}.escape-controls{grid-template-columns:repeat(3,52px)}}
 </style></head><body><div class="w">
 <header><div class="logo"><i>Brain</i>Mix<small>5 клас · 2 семестр · НВК №56 м. Херсон</small></div><div id="hb"></div></header>
 <nav id="nav"></nav><main id="v"></main></div>
@@ -92,25 +125,25 @@ async function lb(){const L=await api('lb'),A=Object.entries(L).sort((a,b)=>b[1]
  V(`<div class=card><h1>📊 Рейтинг класу</h1><table>${A.map((r,i)=>`<tr><td>${['🥇','🥈','🥉'][i]||i+1}</td><td><span style="display:flex;align-items:center;gap:8px">${av(r[1].a,30)} ${e(r[0])}</span></td><td>🪙 ${r[1].c}</td><td>XP ${r[1].x}</td></tr>`).join('')||'<tr><td class=m>Порожньо</td></tr>'}</table></div>`)}
 const SL=[['hat','🎩 Капелюхи'],['face','🕶️ Обличчя'],['outfit','👕 Одяг'],['pet','🐾 Улюбленці'],['bg','🌌 Фон']],COLS=['#ffcf9f','#f1c27d','#e0ac69','#c68642','#8d5524','#a8e6cf','#b5a7ff'];let SS='hat',AVN=0;
 const HCS=['#2b1b12','#5a3a22','#c9892b','#e8c15a','#1f1f2e','#d84a7a','#4f8cff'],SH=['#6a7cff','#ff6b6b','#2fbf71','#f5a623','#a855f7','#14b8c4'];
-function av(q,z=80){q=q||{};AVN++;const g=id=>S.d.shop.find(i=>i.id===id),T=(id,x,y,s)=>{const i=g(id);return i?`<text x=${x} y=${y} font-size=${s} text-anchor=middle>${i.e}</text>`:''};
+function av(q,z=80){q=q||{};AVN++;const g=id=>S.d.shop.find(i=>i.id===id),T=(id,x,y,s,cls='')=>{const i=g(id);return i?`<text class="${cls}" x=${x} y=${y} font-size=${s} text-anchor=middle>${e(i.e)}</text>`:''};
  const b=g(q.bg),[c1,c2]=(b&&b.k||'#3b2f7a,#1b6fb5').split(','),col=q.col||COLS[0],hc=q.hc||HCS[0],hs=q.hair==null?0:q.hair,
  sc=q.outfit?SH[(q.outfit.charCodeAt(1)||0)%SH.length]:SH[0],
  fr='<path d="M26 47Q27 22 50 22Q73 22 74 47Q66 33 50 33Q34 33 26 47Z" fill="'+hc+'"/>',
  H=[fr,'<path d="M26 47L23 26L36 33L42 17L50 31L58 17L64 33L77 26L74 47Q66 33 50 33Q34 33 26 47Z" fill="'+hc+'"/>',
  fr,`<g fill="${hc}"><circle cx=29 cy=40 r=10 /><circle cx=40 cy=28 r=11 /><circle cx=54 cy=26 r=11 /><circle cx=68 cy=34 r=10 /><circle cx=73 cy=47 r=7 /></g>`,fr+'<circle cx=50 cy=16 r=9 fill="'+hc+'"/>',''][hs];
- return `<svg width=${z} height=${z*1.15} viewBox="0 0 100 115" style="border-radius:24%;flex:none"><defs><linearGradient id=g${AVN} x1=0 y1=0 x2=1 y2=1><stop offset=0 stop-color="${c1}"/><stop offset=1 stop-color="${c2}"/></linearGradient><radialGradient id=h${AVN} cx=.4 cy=.3 r=.8><stop offset=0 stop-color="#fff" stop-opacity=.35 /><stop offset=1 stop-color="#000" stop-opacity=.12 /></radialGradient></defs><rect width=100 height=115 fill="url(#g${AVN})"/><circle cx=20 cy=18 r=22 fill="#fff" opacity=.07 />${T(q.pet,80,106,28)}
+ return `<svg class="av-svg" width=${z} height=${z*1.15} viewBox="0 0 100 115" style="border-radius:24%;flex:none"><defs><linearGradient id=g${AVN} x1=0 y1=0 x2=1 y2=1><stop offset=0 stop-color="${c1}"/><stop offset=1 stop-color="${c2}"/></linearGradient><radialGradient id=h${AVN} cx=.4 cy=.3 r=.8><stop offset=0 stop-color="#fff" stop-opacity=.35 /><stop offset=1 stop-color="#000" stop-opacity=.12 /></radialGradient></defs><rect width=100 height=115 fill="url(#g${AVN})"/><circle cx=20 cy=18 r=22 fill="#fff" opacity=.07 />${T(q.pet,80,106,29,'av-pet')}
  ${hs===2?`<path d="M23 48Q17 98 34 104L66 104Q83 98 77 48Z" fill="${hc}"/>`:''}
  <rect x=43 y=70 width=14 height=16 rx=6 fill="${col}"/><rect x=43 y=70 width=14 height=16 rx=6 fill="url(#h${AVN})"/>
- <path d="M16 120Q16 86 50 84Q84 86 84 120Z" fill="${sc}"/><path d="M40 85Q50 96 60 85" stroke="#0003" stroke-width=3 fill=none />${q.outfit?T(q.outfit,50,111,26):''}
+ <path d="M16 120Q16 86 50 84Q84 86 84 120Z" fill="${sc}"/><path d="M40 85Q50 96 60 85" stroke="#0003" stroke-width=3 fill=none />${q.outfit?T(q.outfit,50,111,26,'av-outfit'):''}
  <circle cx=26 cy=54 r=5.5 fill="${col}"/><circle cx=74 cy=54 r=5.5 fill="${col}"/>
  <ellipse cx=50 cy=52 rx=24 ry=26 fill="${col}"/><ellipse cx=50 cy=52 rx=24 ry=26 fill="url(#h${AVN})"/>${H}
  <ellipse cx=41 cy=52 rx=4.2 ry=4.8 fill="#fff"/><ellipse cx=59 cy=52 rx=4.2 ry=4.8 fill="#fff"/><circle cx=41.5 cy=52.5 r=2.8 fill="#2a1d3a"/><circle cx=59.5 cy=52.5 r=2.8 fill="#2a1d3a"/><circle cx=42.6 cy=51 r=1 fill="#fff"/><circle cx=60.6 cy=51 r=1 fill="#fff"/>
  <path d="M36 44Q41 41 46 44M54 44Q59 41 64 44" stroke="${hc}" stroke-width=2 fill=none stroke-linecap=round /><circle cx=34 cy=61 r=4 fill="#ff7a9a" opacity=.4 /><circle cx=66 cy=61 r=4 fill="#ff7a9a" opacity=.4 />
  <path d="M50 54Q48 59 51 59" stroke="#0004" stroke-width=1.6 fill=none stroke-linecap=round /><path d="M42 65Q50 72 58 65" stroke="#7a2a3a" stroke-width=2.4 fill=none stroke-linecap=round />
- ${T(q.face,50,60,32)}${T(q.hat,50,31,36)}</svg>`}
+ ${T(q.face,50,60,32,'av-face')}${T(q.hat,50,31,36,'av-hat')}</svg>`}
 function shop(){const eq=S.me.eq||{};
  V(`<div class=card><h1>🛍 Магазин</h1><p class=m>Одягай свого героя! Він з'являється в рейтингу та Live-іграх.</p></div><div class=shopw><div class=card style="text-align:center;margin:0">${av(eq,170)}<div class=lv style="justify-content:center">${COLS.map(c=>`<span onclick="setcol('${c}')" style="width:28px;height:28px;border-radius:50%;background:${c};cursor:pointer;border:3px solid ${(eq.col||COLS[0])===c?'#fff':'transparent'}"></span>`).join('')}</div><p class=m>Колір шкіри</p><div class=lv style="justify-content:center">${HCS.map(c=>`<span onclick="look('hc','${c}')" style="width:26px;height:26px;border-radius:50%;background:${c};cursor:pointer;border:3px solid ${(eq.hc||HCS[0])===c?'#fff':'transparent'}"></span>`).join('')}</div><p class=m>Колір волосся</p><div class=lv style="justify-content:center">${['💇','⚡','💁‍♀️','🌀','🎀','🥚'].map((x,k)=>`<button class="btn ${(eq.hair||0)===k?'p':''}" style="padding:8px 11px" onclick="look('hair',${k})">${x}</button>`).join('')}</div><p class=m>Зачіска</p></div>
- <div><div class=lv style="margin:0 0 12px">${SL.map(x=>`<button class="btn ${SS===x[0]?'p':''}" onclick="SS='${x[0]}';shop()">${x[1]}</button>`).join('')}</div><div class=grid style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${S.d.shop.filter(i=>i.s===SS).map(i=>{const own=S.me.own.includes(i.id),on=eq[i.s]===i.id;return `<button class="it ${on?'on':''}" onclick="buy('${i.id}')"><div style="font-size:40px">${i.e}</div><b style="font-size:13px">${e(i.n)}</b><div class=m style="font-size:13px">${on?'✅ Одягнено':own?'Одягнути':'🪙 '+i.p}</div></button>`}).join('')}</div></div></div>`)}
+ <div><div class=lv style="margin:0 0 12px">${SL.map(x=>`<button class="btn ${SS===x[0]?'p':''}" onclick="SS='${x[0]}';shop()">${x[1]}</button>`).join('')}</div><div class=grid style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${S.d.shop.filter(i=>i.s===SS).map(i=>{const own=S.me.own.includes(i.id),on=eq[i.s]===i.id;return `<button class="it ${on?'on':''}" onclick="buy('${i.id}')"><div class="shop-icon ${i.s==='pet'?'pet-preview':i.s==='outfit'?'clothes-preview':i.s==='hat'?'hat-preview':''}">${e(i.e)}</div><b style="font-size:13px">${e(i.n)}</b><div class=m style="font-size:13px">${on?'✅ Одягнено':own?'Одягнути':'🪙 '+i.p}</div></button>`}).join('')}</div></div></div>`)}
 async function look(k,v){try{S.me=(await api('setlook',{[k]:v})).me;head();shop()}catch(x){tst(x)}}
 async function setcol(c){try{S.me=(await api('setcol',{col:c})).me;head();shop()}catch(x){tst(x)}}
 async function buy(id){try{S.me=(await api('buy',{id})).me;head();shop();FX.snd('coin');tst('Готово!')}catch(x){tst(x)}}

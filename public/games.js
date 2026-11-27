@@ -7,9 +7,9 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .sch{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:420px;margin:14px auto}.sch button{height:62px;border-radius:14px;border:1px solid #fff2;background:#ffffff10;color:var(--t);font:inherit;font-size:22px;font-weight:900;cursor:pointer}.sch .ok{background:#39db8a40;opacity:.5}.sch .no{background:#ff647a60}
 .lad{display:flex;gap:6px;margin:12px 0;flex-wrap:wrap}.lad span{width:32px;height:32px;border-radius:50%;background:#ffffff12;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}.lad .dn{background:var(--g);color:#031}.lad .cu{background:var(--y);color:#310;transform:scale(1.15)}
 @media(max-width:600px){.mg{grid-template-columns:repeat(3,1fr)}}</style>`);
-let GS='all',FIN=0;const TMS=[],z=ms=>new Promise(r=>setTimeout(r,ms)),rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+let GS='all',FIN=0,ESC_KEY=null;const TMS=[],z=ms=>new Promise(r=>setTimeout(r,ms)),rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 const ti=(f,ms)=>{const i=setInterval(f,ms);TMS.push(i);return i};
-function GCL(){TMS.forEach(clearInterval);TMS.length=0}
+function GCL(){TMS.forEach(clearInterval);TMS.length=0;if(ESC_KEY){document.removeEventListener('keydown',ESC_KEY);ESC_KEY=null}window.esMove=null;window.esTap=null}
 const pool=()=>GS==='all'?qpool():(S.d.q[GS]||[]).flat();
 const pickq=n=>shuf(pool()).slice(0,n);
 const GAMES=[['memo','🧩','Мемо-пари','Знайди питання та відповідь',270],['ball','🎈','Кульки','Лопай правильну кульку',200],['tf','✅','Правда чи ні','40 секунд — швидко!',140],['math','➗','Математичний спринт','60 секунд прикладів',30],['simon','🧠','Simon','Запам’ятай послідовність',330],['aim','🎯','Мішені','Влучай у цілі',0],['type','⌨️','Швидкий друк','Набирай слова',180],['schulte','🔢','Таблиця чисел','Тицяй від 1 до 25',60],['champ','👑','Хто стане чемпіоном','Драбина з 10 питань',50],['race','🚗','Гонка з роботом','Обжени 🤖',100]];
@@ -93,3 +93,41 @@ function g_cap(){let i=0,ok=0;const Q=shuf(CAP).slice(0,10);const nx=()=>{if(i>=
 function g_wheel(){const P=[5,10,15,20,30,50,10,5],C=['#8b6cff','#35c9ff','#39db8a','#ffd76a','#ff9f5b','#ff647a','#d7a7ff','#4f8cff'];
  V(`<div class=card style="text-align:center"><h1>🎡 Колесо фортуни</h1><p class=m>Одне безкоштовне обертання щодня!</p><div style="position:relative;width:min(320px,86vw);margin:26px auto"><div style="position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:36px;z-index:2">🔻</div><div id=wh style="aspect-ratio:1;border-radius:50%;border:6px solid #fff;position:relative;background:conic-gradient(${C.map((c,i)=>`${c} ${i*45}deg ${i*45+45}deg`).join(',')});transition:transform 5s cubic-bezier(.12,.7,.1,1);box-shadow:0 0 60px #8b6cff99">${P.map((p,i)=>`<div style="position:absolute;inset:0;transform:rotate(${i*45+22.5}deg)"><b style="position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:22px;color:#111">${p}</b></div>`).join('')}</div></div><button class="btn p" id=sp>🎡 Крутити!</button></div>`);
  $('#sp').onclick=async()=>{$('#sp').disabled=1;try{const j=await api('wheel',{});$('#wh').style.transform=`rotate(${1800-(j.k*45+22.5)}deg)`;await z(5300);S.me=j.me;head();boom();sfx(1);$('#sp').outerHTML=`<h2>+${j.gain} 🪙</h2><button class=btn onclick="go('games')">До ігор</button>`}catch(x){tst(x);$('#sp').disabled=0}}}
+
+/* 15. Втеча від робота — аркадний режим на плитках */
+GAMES.push(['escape','🤖','Втеча від робота','Збирай батареї, біжи зеленими плитами й уникай електрики!',360]);
+function g_escape(){
+ const N=7,need=3;let player={r:6,c:0},robot={r:0,c:6},exit={r:0,c:0},time=55,hp=3,got=0,ended=0;
+ const batteries=[{r:5,c:3},{r:3,c:1},{r:1,c:4}],haz=Array.from({length:N},()=>Array(N).fill(false));
+ const hasBattery=(r,c)=>batteries.some(b=>!b.taken&&b.r===r&&b.c===c);
+ const safePoint=(r,c)=>(r===player.r&&c===player.c)||(r===robot.r&&c===robot.c)||(r===exit.r&&c===exit.c)||hasBattery(r,c);
+ const say=t=>{const x=$('#esmsg');if(x)x.textContent=t};
+ function hazards(){for(let r=0;r<N;r++)for(let c=0;c<N;c++)haz[r][c]=!safePoint(r,c)&&Math.random()<.23;}
+ function render(){const board=$('#esboard');if(!board||ended)return;let out='';
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+   const isP=player.r===r&&player.c===c,isR=robot.r===r&&robot.c===c,isX=exit.r===r&&exit.c===c,isB=hasBattery(r,c),electric=haz[r][c]&&!isP;
+   let icon=isP?av(S.me.eq,35):isR?'<span class="robot-bob">🤖</span>':isB?'🔋':isX?(got>=need?'🚪':'🔒'):electric?'⚡':'';
+   const cls=isP?'player':isR?'robot':isB?'battery':isX?'exit':electric?'electric':'safe';
+   out+=`<button class="escape-cell ${cls}" aria-label="Ряд ${r+1}, клітинка ${c+1}" onclick="esTap(${r},${c})">${icon}</button>`;
+  }
+  board.innerHTML=out;
+  const h=$('#eshp'),t=$('#estime'),k=$('#eskeys');if(h)h.textContent='❤️ '.repeat(hp)+'🖤 '.repeat(3-hp);if(t)t.textContent='⏱ '+time+'с';if(k)k.textContent='🔋 '+got+'/'+need;
+ }
+ function finish(win){if(ended)return;ended=1;GCL();if(win){fin(15,'escape')}else{fin(Math.min(14,got*3+Math.floor((55-time)/8)),'escape')}}
+ function hurt(message){hp--;sfx(0);say(message+' ❤️ '+hp);if(hp<=0){render();finish(false)}else render()}
+ function move(dr,dc){if(ended||FIN)return;const r=player.r+dr,c=player.c+dc;if(r<0||r>=N||c<0||c>=N)return;
+  if(haz[r][c]){hurt('⚡ Електрична плитка! Шукай зелену.');return}
+  player={r,c};sfx(1);
+  const b=batteries.find(x=>!x.taken&&x.r===r&&x.c===c);if(b){b.taken=1;got++;boom();say('🔋 Батарейку знайдено! Ще '+(need-got));}
+  if(r===exit.r&&c===exit.c){if(got>=need){render();finish(true);return}else say('🔒 Знайди ще '+(need-got)+' батарей(ки), щоб відкрити вихід!')}
+  if(r===robot.r&&c===robot.c){render();finish(false);return}render();
+ }
+ function tap(r,c){const dr=r-player.r,dc=c-player.c;if(Math.abs(dr)+Math.abs(dc)===1)move(dr,dc)}
+ function robotStep(){if(ended)return;const opts=[];if(robot.r<player.r)opts.push([1,0]);if(robot.r>player.r)opts.push([-1,0]);if(robot.c<player.c)opts.push([0,1]);if(robot.c>player.c)opts.push([0,-1]);opts.sort(()=>Math.random()-.5);const [dr,dc]=opts[0]||[0,0];robot={r:robot.r+dr,c:robot.c+dc};if(robot.r===player.r&&robot.c===player.c){render();finish(false);return}render();}
+ V(`<div class="card" style="text-align:center"><div class="row"><b>🤖 Втеча від робота</b><span class="pill" id="estime">⏱ 55с</span></div><p class="m">Збирай <b>3 батарейки</b> 🔋 та дістанься до виходу 🚪. Зелені плитки безпечні, червоні ⚡ б'ють струмом. Робот женеться за тобою!</p><div class="escape-hud"><span class="pill" id="eshp">❤️❤️❤️</span><span class="pill" id="eskeys">🔋 0/3</span><span class="pill">🟩 Безпечно</span><span class="pill">🟥 Електрика</span></div><div class="escape-board" id="esboard" aria-label="Ігрове поле"></div><p id="esmsg" class="m">Керуй стрілками або натискай сусідню плитку. Не дай роботу наздогнати тебе!</p><div class="escape-controls"><button class="up" onclick="esMove(-1,0)" aria-label="Вгору">▲</button><button class="left" onclick="esMove(0,-1)" aria-label="Ліворуч">◀</button><button class="down" onclick="esMove(1,0)" aria-label="Вниз">▼</button><button class="right" onclick="esMove(0,1)" aria-label="Праворуч">▶</button></div><p class="m" style="font-size:12px">Клавіатура: WASD або стрілки · Час: 55 секунд</p></div>`);
+ window.esMove=move;window.esTap=tap;hazards();render();
+ ESC_KEY=ev=>{const m={ArrowUp:[-1,0],w:[-1,0],W:[-1,0],ArrowDown:[1,0],s:[1,0],S:[1,0],ArrowLeft:[0,-1],a:[0,-1],A:[0,-1],ArrowRight:[0,1],d:[0,1],D:[0,1]};if(m[ev.key]){ev.preventDefault();move(...m[ev.key])}};document.addEventListener('keydown',ESC_KEY);
+ ti(()=>{if(ended)return;time--;const t=$('#estime');if(t)t.textContent='⏱ '+time+'с';if(time<=0)finish(false)},1000);
+ ti(()=>{if(ended)return;hazards();render()},2600);
+ ti(robotStep,1050);
+}
