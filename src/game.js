@@ -67,7 +67,7 @@ function advanceRobot(g,now){
    const dt=clamp(now-(p.lastMove||now),0,800);p.lastMove=now;
    if(now>p.dirUntil&&p.dir&&(p.dir.x||p.dir.y)){p.dir={x:0,y:0};changed=true;}
    if(dt&&p.dir&&(p.dir.x||p.dir.y)){
-    const nx=clamp(p.x+p.dir.x*0.024*dt,2,98),ny=clamp(p.y+p.dir.y*0.024*dt,2,98);
+    const nx=clamp(p.x+p.dir.x*0.032*dt,2,98),ny=clamp(p.y+p.dir.y*0.032*dt,2,98);
     if(nx!==p.x||ny!==p.y)changed=true;p.x=nx;p.y=ny;
    }
   }
@@ -162,7 +162,7 @@ export class Game{
   const robotLeft=robot?(g.phase==='run'?Math.max(0,(g.runEnd-now)/1000):g.phase==='warning'?Math.max(0,(g.warningEnd-now)/1000):g.phase==='electric'?Math.max(0,(g.electricEnd-now)/1000):0):0;
   return R({mode:g.mode,phase:g.phase,qi:g.qi,n,per:robot?(g.phase==='warning'?15:g.phase==='run'?ROBOT_RUN_MS/1000:g.phase==='electric'?ROBOT_SHOCK_MS/1000:1):(race?g.dur:g.per),
    left:robot?robotLeft:(race?(g.phase==='race'?Math.max(0,(g.end-now)/1000):0):(g.phase==='q'?Math.max(0,(g.t0+g.per*1000-now)/1000):0)),
-   players:Object.entries(g.players).map(([name,pl])=>({n:name,eq:pl.eq,s:pl.s,c:pl.c,i:pl.i,t:pl.t,d:!!pl.ans[g.qi],k:!!(pl.ch&&pl.ch[g.qi]&&pl.ch[g.qi].k>=0),o:res&&!!(pl.ans[g.qi]&&pl.ans[g.qi].ok),x:pl.x,y:pl.y,alive:pl.alive!==false,moving:!!(robot&&['run','warning'].includes(g.phase)&&pl.alive!==false&&now<pl.dirUntil&&Math.hypot(pl.dir.x,pl.dir.y)>.05),correct:pl.correct||0,wrong:pl.wrong||0,charge:0,last:pl.lastRobotAns&&pl.lastRobotAns.at,stun:false})).sort((x,y)=>(Number(y.alive)-Number(x.alive))||y.s-x.s),
+   players:Object.entries(g.players).map(([name,pl])=>({n:name,eq:pl.eq,s:pl.s,c:pl.c,i:pl.i,t:pl.t,d:!!pl.ans[g.qi],k:!!(pl.ch&&pl.ch[g.qi]&&pl.ch[g.qi].k>=0),o:res&&!!(pl.ans[g.qi]&&pl.ans[g.qi].ok),x:pl.x,y:pl.y,dx:pl.dir&&pl.dir.x||0,dy:pl.dir&&pl.dir.y||0,alive:pl.alive!==false,moving:!!(robot&&['run','warning'].includes(g.phase)&&pl.alive!==false&&now<pl.dirUntil&&Math.hypot(pl.dir.x,pl.dir.y)>.05),correct:pl.correct||0,wrong:pl.wrong||0,charge:0,last:pl.lastRobotAns&&pl.lastRobotAns.at,stun:false})).sort((x,y)=>(Number(y.alive)-Number(x.alive))||y.s-x.s),
    tm:g.mode==='team'?[0,1].map(t=>P.filter(x=>x.t===t).reduce((a,x)=>a+x.s,0)):undefined,
    q:cq?{q:cq.q,a:cq.a,c:robot?undefined:res?cq.c:undefined,cnt:res?cq.a.map((_,i)=>P.filter(x=>x.ans[g.qi]&&x.ans[g.qi].k===i).length):undefined,i:robot?p.ri:undefined}:null,
    robot:robot?{progress:g.progress||0,goal:ROBOT_GOAL,wave:g.wave||0,runLeft:g.phase==='run'?Math.max(0,(g.runEnd-now)/1000):0,timeLeft:g.phase==='warning'?Math.max(0,(g.warningEnd-now)/1000):0,electricLeft:g.phase==='electric'?Math.max(0,(g.electricEnd-now)/1000):0,safeTiles:g.safeTiles||[],totalLeft:g.totalEnd?Math.max(0,(g.totalEnd-now)/1000):0,aliveCount:robotAlive(g).length,deadCount:Object.values(g.players).filter(pl=>pl.alive===false).length,lastEliminated:g.lastEliminated||0,reason:g.reason||''}:undefined,

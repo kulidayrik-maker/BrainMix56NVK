@@ -77,7 +77,7 @@ export async function onRequest({request:req,env,params}){
   if(a==='state')return RR('state',{nick:u?u.nick:''});
   if(!u)return E('Тільки учні');
   if(a==='join')return RR('join',{nick:u.nick,eq:u.eq});
-  if(a==='move')return RR('move',{nick:u.nick,dx:body.dx,dy:body.dy});
+  if(a==='move')return RR('move',{nick:u.nick,dx:body.dx??body.x??0,dy:body.dy??body.y??0});
   if(a==='boost')return RR('boost',{nick:u.nick});
   if(a==='fifty')return RR('fifty',{nick:u.nick});
   if(a==='chest')return RR('chest',{nick:u.nick,k:+body.k});
