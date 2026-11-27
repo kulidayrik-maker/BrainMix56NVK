@@ -19,12 +19,13 @@ export async function onRequest({request:req,env,params}){
  const A=await ck(env,req),K=env.BM;
  if(!K)return E('KV namespace BM не підключено');
  const db=JSON.parse(await K.get('db')||'null')||{q:SEED.q,olymp:[],shop:SEED.shop};
+ if(!db.shop||!db.shop[0]||!db.shop[0].s)db.shop=SEED.shop;
  const lb=JSON.parse(await K.get('lb')||'{}');
  const sv=()=>K.put('db',JSON.stringify(db)),sl=()=>K.put('lb',JSON.stringify(lb));
- const gu=async n=>JSON.parse(await K.get('u:'+n)||'null'),su=(n,u)=>K.put('u:'+n,JSON.stringify(u));
+ const gu=async n=>{const u=JSON.parse(await K.get('u:'+n)||'null');if(u&&(typeof u.eq!=='object'||!u.eq))u.eq={};return u},su=(n,u)=>K.put('u:'+n,JSON.stringify(u));
  const pub=u=>({nick:u.nick,coins:u.coins,xp:u.xp,own:u.own,eq:u.eq,st:u.st});
  const can=s=>A&&A.r==='t'&&(A.s==='admin'||A.s===s),adm=A&&A.r==='t'&&A.s==='admin';
- const sync=(u)=>{lb[u.nick]={c:u.coins,x:u.xp,b:u.eq||''}};
+ const sync=(u)=>{lb[u.nick]={c:u.coins,x:u.xp,a:u.eq}};
  const nick=String(body.nick||'').trim().slice(0,16);
 
  if(path==='data')return J({subjects:SEED.subjects,q:db.q,shop:db.shop,olymp:db.olymp});
@@ -42,6 +43,30 @@ export async function onRequest({request:req,env,params}){
   return J({tok:await mk(env,{r:'t',s}),role:s});}
 
  if(!A)return J({err:'Потрібен вхід'},401);
+
+ const gm=path.match(/^game\/(\w+)(?:\/(\w+))?$/);
+ if(gm){
+  const gd=(c,a,b)=>env.GAME.get(env.GAME.idFromName(c)).fetch('https://g/'+a,{method:'POST',body:JSON.stringify(b)}).then(r=>r.json());
+  const RR=async(a,b)=>{const r=await gd(gm[1],a,b);return r.err?E(r.err):J(r)};
+  if(gm[1]==='new'){
+   if(!can(body.subject))return J({err:'Це не твій предмет'},403);
+   const L=(db.q[body.subject]||[]).flat();if(!L.length)return E('У предмета немає питань');
+   const code=String(100000+Math.floor(Math.random()*900000));
+   await gd(code,'init',{qs:L.sort(()=>Math.random()-.5).slice(0,Math.min(+body.n||10,30)),per:Math.min(Math.max(+body.per||20,5),60),subject:body.subject});
+   return J({code});}
+  const a=gm[2]||'state';
+  if(['start','next','end'].includes(a)){if(A.r!=='t')return J({err:'Тільки вчитель'},403);return RR(a,{s:A.s})}
+  const u=A.r==='s'?await gu(A.n):null;
+  if(a==='state')return RR('state',{nick:u?u.nick:''});
+  if(!u)return E('Тільки учні');
+  if(a==='join')return RR('join',{nick:u.nick,eq:u.eq});
+  if(a==='answer')return RR('answer',{nick:u.nick,k:body.k});
+  if(a==='claim'){const r=await gd(gm[1],'state',{nick:u.nick});
+   if(r.phase!=='end'||!r.me)return E('Гра ще триває');
+   u.gc=u.gc||[];if(u.gc.includes(gm[1]))return J({gain:0,me:pub(u)});
+   const rk=r.players.findIndex(x=>x.n===u.nick),g=([30,20,10][rk]||5)+r.me.c*2;
+   u.gc.push(gm[1]);u.coins+=g;u.xp+=g;sync(u);await su(u.nick,u);await sl();return J({gain:g,rank:rk+1,me:pub(u)});}
+  return E('?');}
  if(A.r==='s'){
   const u=await gu(A.n);if(!u)return J({err:'Немає акаунта'},401);
   if(path==='me')return J(pub(u));
@@ -62,7 +87,8 @@ export async function onRequest({request:req,env,params}){
    const it=db.shop.find(x=>x.id===body.id);
    if(!it)return E('Немає такого товару');
    if(!u.own.includes(it.id)){if(u.coins<it.p)return E('Не вистачає монет');u.coins-=it.p;u.own.push(it.id)}
-   u.eq=it.e;sync(u);await su(u.nick,u);await sl();return J({me:pub(u)});}
+   if(u.eq[it.s]===it.id)delete u.eq[it.s];else u.eq[it.s]=it.id;sync(u);await su(u.nick,u);await sl();return J({me:pub(u)});}
+  if(path==='setcol'){if(!/^#[0-9a-f]{6}$/i.test(body.col))return E('?');u.eq.col=body.col;sync(u);await su(u.nick,u);await sl();return J({me:pub(u)});}
   return E('?');
  }
  // ===== вчитель =====

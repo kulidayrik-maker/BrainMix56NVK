@@ -31,6 +31,15 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px
 .lv{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.big{font-size:64px;font-weight:950}
 table{width:100%;border-collapse:collapse}td,th{padding:10px 8px;border-bottom:1px solid #ffffff14;text-align:left}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1c2744;border:1px solid #ffffff2a;padding:12px 20px;border-radius:14px;z-index:9;font-weight:800}
+.pin{font-size:clamp(48px,12vw,110px);font-weight:950;letter-spacing:.12em;background:linear-gradient(90deg,#a694ff,#35c9ff);-webkit-background-clip:text;color:transparent;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}.chip{display:flex;align-items:center;gap:8px;padding:6px 16px 6px 6px;border-radius:99px;background:#ffffff12;border:1px solid #ffffff22;font-weight:800;animation:pop .4s}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.ga{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ga>*{min-height:90px;border:0;border-radius:16px;color:#fff;font:inherit;font-weight:800;font-size:clamp(16px,3vw,24px);padding:14px;text-align:left;display:flex;align-items:center;gap:12px;cursor:pointer}
+.ga>button:disabled{opacity:.5}.a0{background:#e21b3c}.a1{background:#1368ce}.a2{background:#d89e00}.a3{background:#26890c}.dim{opacity:.3}
+.tb{height:12px;border-radius:9px;background:#ffffff18;overflow:hidden;margin:10px 0}.tb i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#39db8a,#ffd76a);transition:width 1s linear}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:12px;height:290px}.pod>div{width:110px;border-radius:14px 14px 0 0;text-align:center;padding-top:8px;font-weight:900;background:linear-gradient(#8b6cff,#4f8cff)}
+.shopw{display:grid;grid-template-columns:240px 1fr;gap:16px}.it{padding:12px;border-radius:16px;border:1px solid #ffffff1c;background:#ffffff0a;text-align:center;cursor:pointer;font:inherit;color:var(--t)}.it:hover{transform:translateY(-3px)}.it.on{border-color:var(--g);background:#39db8a1f}
+@media(max-width:700px){.shopw{grid-template-columns:1fr}.ga{grid-template-columns:1fr}}
 @media(max-width:600px){.ans{grid-template-columns:1fr}}
 </style></head><body><div class="w">
 <header><div class="logo"><i>Brain</i>Mix<small>5 клас · 2 семестр · НВК №56 м. Херсон</small></div><div id="hb"></div></header>
@@ -43,12 +52,12 @@ const tst=m=>{const t=document.createElement('div');t.className='toast';t.textCo
 async function api(p,b,t=S.tok){const r=await fetch('/api/'+p,{method:b?'POST':'GET',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw j.err||'Помилка';return j}
 const sub=id=>S.d.subjects.find(x=>x.id===id);
 const hue=i=>(i*47+250)%360;
-const TABS=[['home','🏠 Предмети'],['blitz','⚡ Бліц'],['olymp','🏆 Олімпіади'],['lb','📊 Рейтинг'],['shop','🛍 Магазин'],['tch','🎓 Вчитель']];
-function head(){$('#hb').innerHTML=S.me?`<span class=pill>${S.me.eq||'👤'} ${e(S.me.nick)}</span> <span class=pill>🪙 ${S.me.coins}</span> <button class=btn onclick="out()">Вийти</button>`:'';
+const TABS=[['home','🏠 Предмети'],['live','🎮 Live-гра'],['blitz','⚡ Бліц'],['olymp','🏆 Олімпіади'],['lb','📊 Рейтинг'],['shop','🛍 Магазин'],['tch','🎓 Вчитель']];
+function head(){$('#hb').innerHTML=S.me?`<span class=pill>${av(S.me.eq,26)} ${e(S.me.nick)}</span> <span class=pill>🪙 ${S.me.coins}</span> <button class=btn onclick="out()">Вийти</button>`:'';
  $('#nav').innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?'on':''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('')}
 function out(){localStorage.bmT='';S.tok='';S.me=null;go('home')}
-async function go(t){S.tab=t;head();if(t==='tch')return tch();if(!S.me)return auth();
- ({home,blitz,olymp,lb,shop})[t]()}
+async function go(t){clearInterval(LG);S.tab=t;head();if(t==='tch')return tch();if(!S.me)return auth();
+ ({home,live,blitz,olymp,lb,shop})[t]()}
 function auth(){V(`<div class=card style="max-width:430px;margin:auto"><h1>Привіт! 👋</h1><p class=m>Увійди або створи акаунт — і почни заробляти 🪙</p>
 <input id=n placeholder="Нік (ім'я)" maxlength=16><input id=p type=password placeholder="Пароль (від 4 символів)">
 <div class=row style="margin-top:8px"><button class="btn p" onclick="ent('login')">Увійти</button><button class=btn onclick="ent('reg')">Реєстрація</button></div></div>`)}
@@ -72,16 +81,49 @@ function olymp(){const O=S.d.olymp;V(`<div class=card><h1>🏆 Олімпіад�
  return `<div class=card><div class=row><div><b>${sub(o.subject).e} ${e(o.title)}</b><div class=m style="font-size:13px">${o.qs.length} пит. · ${live?'до '+new Date(o.until).toLocaleDateString('uk'):'завершена'}</div></div>${live&&!my?`<button class="btn p" onclick="ogo('${o.id}')">Взяти участь</button>`:my?`<span class=pill>Твій результат: ${my.c}/${o.qs.length}</span>`:''}</div>${top.length?'<div class=m style="margin-top:8px">🥇 '+top.map(t=>e(t[0])+' '+t[1].c).join(' · ')+'</div>':''}</div>`}).join('')||'<div class="card m">Поки що олімпіад немає.</div>'}`)}
 function ogo(id){const o=S.d.olymp.find(x=>x.id===id);run(o.qs,{n:o.qs.length,per:30,title:'🏆 '+e(o.title),end:async(c,t,ms)=>{try{const j=await api('olres',{id,c,ms});S.me=j.me;S.d=await api('data');head();done(c,t,j.gain,'go("olymp")')}catch(x){tst(x);go('olymp')}}})}
 async function lb(){const L=await api('lb'),A=Object.entries(L).sort((a,b)=>b[1].x-a[1].x).slice(0,30);
- V(`<div class=card><h1>📊 Рейтинг класу</h1><table>${A.map((r,i)=>`<tr><td>${['🥇','🥈','🥉'][i]||i+1}</td><td>${r[1].b||''} ${e(r[0])}</td><td>🪙 ${r[1].c}</td><td>XP ${r[1].x}</td></tr>`).join('')||'<tr><td class=m>Порожньо</td></tr>'}</table></div>`)}
-function shop(){V(`<div class=card><h1>🛍 Магазин</h1><p class=m>Купуй значки — вони з'являються біля твого ніку в рейтингу.</p></div><div class=grid>${S.d.shop.map(i=>`<div class=card style="text-align:center;margin:0"><div style="font-size:44px">${i.e}</div><b>${e(i.n)}</b><div class=m>🪙 ${i.p}</div><button class="btn ${S.me.own.includes(i.id)?'':'p'}" onclick="buy('${i.id}')">${S.me.eq===i.e?'Одягнено':S.me.own.includes(i.id)?'Одягнути':'Купити'}</button></div>`).join('')}</div>`)}
+ V(`<div class=card><h1>📊 Рейтинг класу</h1><table>${A.map((r,i)=>`<tr><td>${['🥇','🥈','🥉'][i]||i+1}</td><td><span style="display:flex;align-items:center;gap:8px">${av(r[1].a,30)} ${e(r[0])}</span></td><td>🪙 ${r[1].c}</td><td>XP ${r[1].x}</td></tr>`).join('')||'<tr><td class=m>Порожньо</td></tr>'}</table></div>`)}
+const SL=[['hat','🎩 Капелюхи'],['face','🕶️ Обличчя'],['outfit','👕 Одяг'],['pet','🐾 Улюбленці'],['bg','🌌 Фон']],COLS=['#ffcf9f','#f1c27d','#e0ac69','#c68642','#8d5524','#a8e6cf','#b5a7ff'];let SS='hat',AVN=0;
+function av(q,z=80){q=q||{};AVN++;const g=id=>S.d.shop.find(i=>i.id===id),T=(id,x,y,s)=>{const i=g(id);return i?`<text x=${x} y=${y} font-size=${s} text-anchor=middle>${i.e}</text>`:''};
+ const b=g(q.bg),[c1,c2]=(b&&b.k||'#3b2f7a,#1b6fb5').split(','),col=q.col||COLS[0];
+ return `<svg width=${z} height=${z*1.15} viewBox="0 0 100 115" style="border-radius:24%;flex:none"><defs><linearGradient id=g${AVN} x1=0 y1=0 x2=1 y2=1><stop offset=0 stop-color="${c1}"/><stop offset=1 stop-color="${c2}"/></linearGradient></defs><rect width=100 height=115 fill="url(#g${AVN})"/>${T(q.pet,80,106,28)}${q.outfit?T(q.outfit,50,112,52):'<path d="M22 115q0-30 28-30t28 30z" fill="#6a7cff"/>'}<circle cx=50 cy=52 r=25 fill="${col}"/><circle cx=41 cy=50 r=3 fill="#222"/><circle cx=59 cy=50 r=3 fill="#222"/><path d="M41 61q9 8 18 0" stroke="#222" stroke-width=2.5 fill=none stroke-linecap=round /> ${T(q.face,50,58,34)}${T(q.hat,50,32,36)}</svg>`}
+function shop(){const eq=S.me.eq||{};
+ V(`<div class=card><h1>🛍 Магазин</h1><p class=m>Одягай свого героя! Він з'являється в рейтингу та Live-іграх.</p></div><div class=shopw><div class=card style="text-align:center;margin:0">${av(eq,170)}<div class=lv style="justify-content:center">${COLS.map(c=>`<span onclick="setcol('${c}')" style="width:28px;height:28px;border-radius:50%;background:${c};cursor:pointer;border:3px solid ${(eq.col||COLS[0])===c?'#fff':'transparent'}"></span>`).join('')}</div><p class=m>Колір героя</p></div>
+ <div><div class=lv style="margin:0 0 12px">${SL.map(x=>`<button class="btn ${SS===x[0]?'p':''}" onclick="SS='${x[0]}';shop()">${x[1]}</button>`).join('')}</div><div class=grid style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${S.d.shop.filter(i=>i.s===SS).map(i=>{const own=S.me.own.includes(i.id),on=eq[i.s]===i.id;return `<button class="it ${on?'on':''}" onclick="buy('${i.id}')"><div style="font-size:40px">${i.e}</div><b style="font-size:13px">${e(i.n)}</b><div class=m style="font-size:13px">${on?'✅ Одягнено':own?'Одягнути':'🪙 '+i.p}</div></button>`}).join('')}</div></div></div>`)}
+async function setcol(c){try{S.me=(await api('setcol',{col:c})).me;head();shop()}catch(x){tst(x)}}
 async function buy(id){try{S.me=(await api('buy',{id})).me;head();shop();tst('Готово!')}catch(x){tst(x)}}
+
+/* ===== LIVE-ГРА ===== */
+let LG,SIG='',HOST=0,GC='';const AN=['▲','◆','●','■'];
+const chips=pl=>`<div class=chips>${pl.map(p=>`<span class=chip>${av(p.eq,34)}${e(p.n)}</span>`).join('')||'<span class=m>Чекаємо гравців…</span>'}</div>`;
+const pod=pl=>{const t=pl.slice(0,3),H=[210,160,120];return `<div class=pod>${[1,0,2].filter(i=>t[i]).map(i=>`<div style="height:${H[i]+60}px">${['🥇','🥈','🥉'][i]}<br>${av(t[i].eq,54)}<br>${e(t[i].n)}<br>${t[i].s}</div>`).join('')}</div>`};
+function live(){V(`<div class=card style="max-width:430px;margin:auto;text-align:center"><div style="font-size:56px">🎮</div><h1>Live-гра</h1><p class=m>Введи PIN-код від вчителя</p><input id=pin inputmode=numeric maxlength=6 placeholder="000000" style="text-align:center;font-size:32px;letter-spacing:8px"><button class="btn p" onclick="jn()">Приєднатися</button></div>`)}
+async function jn(){try{const c=$('#pin').value.trim();await api('game/'+c+'/join',{});GC=c;SIG='';lpoll(false)}catch(x){tst(x)}}
+function lpoll(h){clearInterval(LG);const t=h?S.tt:S.tok,f=async()=>{try{paint(await api('game/'+GC+'/state',null,t),h)}catch(x){clearInterval(LG);tst(x)}};f();LG=setInterval(f,1000)}
+function paint(s,h){HOST=h;const m=s.me||{},sig=[s.phase,s.qi,m.ans?1:0,s.players.length].join();
+ if(sig!==SIG){SIG=sig;draw(s)}
+ const l=$('#tl');if(l){l.textContent='⏱ '+Math.ceil(s.left);$('#tf').style.width=(s.left/s.per*100)+'%'}
+ const d=$('#dn');if(d)d.textContent=s.players.filter(p=>p.d).length+'/'+s.players.length}
+function draw(s){const T=HOST?$('#tb'):$('#v'),w=h=>T.innerHTML=h,q=s.q,m=s.me||{};
+ const top=`<div class=row><b>Питання ${s.qi+1}/${s.n}</b><span class=pill id=tl></span></div><div class=tb><i id=tf></i></div>`;
+ if(s.phase==='lobby')return w(HOST?`<div class=card style="text-align:center"><p class=m>Заходьте на сайт → 🎮 Live-гра → введіть PIN</p><div class=pin>${GC}</div><h2>👥 Гравців: ${s.players.length}</h2>${chips(s.players)}<button class="btn p" onclick="gact('start')">▶ Почати гру</button></div>`:`<div class=card style="text-align:center"><h1>Ти в грі! 🎉</h1>${av(S.me.eq,120)}<p class=m>Чекаємо, поки вчитель почне гру…</p>${chips(s.players)}</div>`);
+ if(s.phase==='q')return w(`<div class=card>${top}<h1 style="margin:16px 0">${e(q.q)}</h1>${HOST?`<div class=row style="margin-bottom:12px"><span class=pill>✋ Відповіли: <span id=dn></span></span><button class=btn onclick="gact('next')">Показати результат →</button></div>`:m.ans?'<p class=m>✅ Відповідь прийнято! Чекаємо інших…</p>':''}<div class=ga>${q.a.map((t,i)=>HOST?`<div class=a${i}><b>${AN[i]}</b> ${e(t)}</div>`:`<button class=a${i} ${m.ans?'disabled':''} onclick="gans(${i},this)"><b>${AN[i]}</b> ${e(t)}</button>`).join('')}</div></div>`);
+ if(s.phase==='result'){const rk=s.players.findIndex(p=>p.n===S.me.nick)+1;
+  return w(HOST?`<div class=card><h1>${e(q.q)}</h1><div class=ga>${q.a.map((t,i)=>`<div class="a${i} ${i===q.c?'':'dim'}">${i===q.c?'✅':AN[i]} ${e(t)}<b style="margin-left:auto;font-size:30px">${q.cnt[i]}</b></div>`).join('')}</div></div><div class=card><h2>🏅 Топ-5</h2><table>${s.players.slice(0,5).map((p,i)=>`<tr><td>${i+1}</td><td>${av(p.eq,30)}</td><td>${e(p.n)}</td><td><b>${p.s}</b></td></tr>`).join('')}</table><br><button class="btn p" onclick="gact('next')">${s.qi+1>=s.n?'🏁 Фінал':'Далі →'}</button></div>`
+  :`<div class="card" style="text-align:center"><div style="font-size:80px">${m.ans?(m.ans.ok?'✅':'❌'):'⏰'}</div><h1>${m.ans&&m.ans.ok?'Правильно! +'+m.ans.pts:'Не цього разу'}</h1><p>🏅 Місце: <b>${rk}</b> · Рахунок: <b>${m.s||0}</b> ${m.st>1?'· 🔥 серія '+m.st:''}</p><p class=m>Чекаємо наступне питання…</p></div>`)}
+ if(s.phase==='end'){const rk=s.players.findIndex(p=>p.n===S.me.nick)+1;
+  if(!HOST)api('game/'+GC+'/claim',{}).then(j=>{S.me=j.me;head();const g=$('#gain');if(g)g.textContent=j.gain?'+'+j.gain+' 🪙':''}).catch(()=>{});
+  return w(`<div class="card" style="text-align:center"><h1>🏆 Фінал!</h1>${pod(s.players)}${HOST?`<table style="margin-top:14px">${s.players.map((p,i)=>`<tr><td>${i+1}</td><td>${e(p.n)}</td><td>✔ ${p.c}</td><td><b>${p.s}</b></td></tr>`).join('')}</table><br><button class="btn p" onclick="clearInterval(LG);tg()">Закрити</button>`:`<h2>Твоє місце: ${rk} · ${m.s||0} балів</h2><h2 id=gain></h2><button class="btn p" onclick="go('live')">Готово</button>`}</div>`)}}
+async function gans(i,b){document.querySelectorAll('.ga button').forEach(x=>x.disabled=1);try{await api('game/'+GC+'/answer',{k:i})}catch(x){tst(x)}}
+async function gact(a){try{await api('game/'+GC+'/'+a,{},S.tt)}catch(x){tst(x)}}
+function tg(){$('#tb').innerHTML=`<div class=card><h2>🎮 Нова Live-гра</h2>${sel().replace('tq(this.value)','')}<label class=m>Скільки питань</label><input id=gn type=number value=10><label class=m>Секунд на питання</label><input id=gt type=number value=20><button class="btn p" onclick="gnew()">Створити гру і отримати PIN</button></div>`}
+async function gnew(){try{const j=await api('game/new',{subject:$('#ss').value,n:+$('#gn').value,per:+$('#gt').value},S.tt);GC=j.code;SIG='';lpoll(true)}catch(x){tst(x)}}
 /* ===== ПАНЕЛЬ ВЧИТЕЛЯ ===== */
 const parse=t=>t.split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(a=>a.length>=3&&a[0]);
 const allowed=()=>S.role==='admin'?S.d.subjects:S.d.subjects.filter(s=>s.id===S.role);
 function tch(){if(!S.tt)return V(`<div class=card style="max-width:430px;margin:auto"><h1>🎓 Вхід для вчителя</h1><input id=tp type=password placeholder="Пароль NVK56VCHITEL…"><button class="btn p" onclick="tlog()">Увійти</button></div>`);
  const adm=S.role==='admin';
  V(`<div class=card><div class=row><h1>🎓 Панель вчителя</h1><span class=pill>${adm?'👑 Класний керівник — повний доступ':'📘 '+e(allowed()[0].n)}</span></div>
- <div class=lv><button class=btn onclick="tq()">✏️ Питання й тести</button><button class=btn onclick="to()">🏆 Олімпіади</button>${adm?'<button class=btn onclick="ta()">👑 Учні, монети, магазин</button>':''}<button class=btn onclick="S.tt='';tch()">Вийти</button></div></div><div id=tb></div>`);tq()}
+ <div class=lv><button class=btn onclick="tq()">✏️ Питання й тести</button><button class=btn onclick="tg()">🎮 Live-гра</button><button class=btn onclick="to()">🏆 Олімпіади</button>${adm?'<button class=btn onclick="ta()">👑 Учні, монети, магазин</button>':''}<button class=btn onclick="S.tt='';tch()">Вийти</button></div></div><div id=tb></div>`);tq()}
 async function tlog(){try{const j=await api('login-t',{pass:$('#tp').value},'');S.tt=j.tok;S.role=j.role;S.d=await api('data');tch()}catch(x){tst(x)}}
 const sel=()=>`<select id=ss onchange="tq(this.value)">${allowed().map(s=>`<option value=${s.id}>${s.e} ${e(s.n)}</option>`).join('')}</select>`;
 function tq(id){id=id||allowed()[0].id;const L=S.d.q[id]||[];
@@ -96,10 +138,10 @@ async function osave(){try{await api('olymp',{subject:$('#ss').value,title:$('#o
 async function odel(id){await api('olymp',{del:id},S.tt);S.d=await api('data');to()}
 async function ta(){const L=await api('lb');
  $('#tb').innerHTML=`<div class=card><h2>Монети учням</h2><select id=an>${Object.keys(L).map(n=>`<option>${e(n)}</option>`).join('')}</select><input id=ad type=number placeholder="+50 або -20"><div class=row><button class="btn p" onclick="coin()">Нарахувати</button><button class=btn onclick="duser()">Видалити учня</button></div></div>
- <div class=card><h2>Магазин</h2>${S.d.shop.map(i=>`<div class=row>${i.e} ${e(i.n)} — ${i.p}🪙 <button class=btn onclick="shdel('${i.id}')">🗑</button></div>`).join('')}<div class=row style="margin-top:10px"><input id=se placeholder="🎁" style="width:70px"><input id=sn placeholder="Назва" style="flex:1"><input id=sp type=number placeholder="Ціна" style="width:90px"><button class="btn p" onclick="shadd()">+</button></div></div>`}
+ <div class=card><h2>Магазин</h2>${S.d.shop.map(i=>`<div class=row>${i.e} ${e(i.n)} — ${i.p}🪙 <button class=btn onclick="shdel('${i.id}')">🗑</button></div>`).join('')}<div class=row style="margin-top:10px"><select id=ssl style="width:140px">${SL.slice(0,4).map(x=>`<option value=${x[0]}>${x[1]}</option>`).join('')}</select><input id=se placeholder="🎁" style="width:70px"><input id=sn placeholder="Назва" style="flex:1"><input id=sp type=number placeholder="Ціна" style="width:90px"><button class="btn p" onclick="shadd()">+</button></div></div>`}
 async function coin(){try{await api('coins',{nick:$('#an').value,delta:$('#ad').value},S.tt);tst('Готово')}catch(x){tst(x)}}
 async function duser(){if(confirm('Видалити '+$('#an').value+'?')){await api('deluser',{nick:$('#an').value},S.tt);ta()}}
 async function shsave(items){await api('shop',{items},S.tt);S.d=await api('data');ta()}
-const shdel=id=>shsave(S.d.shop.filter(i=>i.id!==id)),shadd=()=>shsave([...S.d.shop,{id:'i'+Date.now(),e:$('#se').value||'🎁',n:$('#sn').value,p:+$('#sp').value||10}]);
+const shdel=id=>shsave(S.d.shop.filter(i=>i.id!==id)),shadd=()=>shsave([...S.d.shop,{id:'i'+Date.now(),s:$('#ssl').value,e:$('#se').value||'🎁',n:$('#sn').value,p:+$('#sp').value||10}]);
 (async()=>{S.d=await api('data');if(S.tok)try{S.me=await api('me')}catch{}go('home')})();
 </script></body></html>

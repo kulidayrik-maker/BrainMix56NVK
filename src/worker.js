@@ -1,3 +1,4 @@
+export {Game} from './game.js';
 import {onRequest} from './api.js';
 export default {
   async fetch(request, env) {
