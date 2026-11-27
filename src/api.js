@@ -52,7 +52,7 @@ export async function onRequest({request:req,env,params}){
    if(!can(body.subject))return J({err:'Це не твій предмет'},403);
    const L=(db.q[body.subject]||[]).flat();if(!L.length)return E('У предмета немає питань');
    const code=String(100000+Math.floor(Math.random()*900000));
-   await gd(code,'init',{qs:L.sort(()=>Math.random()-.5).slice(0,Math.min(+body.n||10,30)),per:Math.min(Math.max(+body.per||20,5),60),subject:body.subject});
+   await gd(code,'init',{qs:L.sort(()=>Math.random()-.5).slice(0,Math.min(+body.n||10,30)),per:Math.min(Math.max(+body.per||20,5),60),subject:body.subject,mode:['team','race'].includes(body.mode)?body.mode:'classic',dur:Math.min(Math.max(+body.mins||5,1),30)*60});
    return J({code});}
   const a=gm[2]||'state';
   if(['start','next','end'].includes(a)){if(A.r!=='t')return J({err:'Тільки вчитель'},403);return RR(a,{s:A.s})}
@@ -60,6 +60,7 @@ export async function onRequest({request:req,env,params}){
   if(a==='state')return RR('state',{nick:u?u.nick:''});
   if(!u)return E('Тільки учні');
   if(a==='join')return RR('join',{nick:u.nick,eq:u.eq});
+  if(a==='fifty')return RR('fifty',{nick:u.nick});
   if(a==='answer')return RR('answer',{nick:u.nick,k:body.k});
   if(a==='claim'){const r=await gd(gm[1],'state',{nick:u.nick});
    if(r.phase!=='end'||!r.me)return E('Гра ще триває');
@@ -72,7 +73,7 @@ export async function onRequest({request:req,env,params}){
   if(path==='me')return J(pub(u));
   if(path==='score'){
    const t=Math.min(+body.t||0,20),c=Math.min(+body.c||0,t);
-   const g=body.mode==='blitz'?c*3:c*2+(t&&c===t?5:0);
+   const g=body.mode==='blitz'?c*3:body.mode==='game'?c*2:c*2+(t&&c===t?5:0);
    u.coins+=g;u.xp+=g;
    if(body.mode==='quiz'){const k=body.s+':'+body.l;u.st[k]=Math.max(u.st[k]||0,c)}
    sync(u);await su(u.nick,u);await sl();return J({gain:g,me:pub(u)});}
@@ -88,6 +89,7 @@ export async function onRequest({request:req,env,params}){
    if(!it)return E('Немає такого товару');
    if(!u.own.includes(it.id)){if(u.coins<it.p)return E('Не вистачає монет');u.coins-=it.p;u.own.push(it.id)}
    if(u.eq[it.s]===it.id)delete u.eq[it.s];else u.eq[it.s]=it.id;sync(u);await su(u.nick,u);await sl();return J({me:pub(u)});}
+  if(path==='setlook'){const h=+body.hair;if(Number.isInteger(h)&&h>=0&&h<6)u.eq.hair=h;if(/^#[0-9a-f]{6}$/i.test(body.hc))u.eq.hc=body.hc;sync(u);await su(u.nick,u);await sl();return J({me:pub(u)});}
   if(path==='setcol'){if(!/^#[0-9a-f]{6}$/i.test(body.col))return E('?');u.eq.col=body.col;sync(u);await su(u.nick,u);await sl();return J({me:pub(u)});}
   return E('?');
  }
