@@ -32,16 +32,9 @@ export async function onRequest({request:req,env,params}){
  if(!K)return E('KV namespace BM не підключено');
  const db=JSON.parse(await K.get('db')||'null')||{q:SEED.q,olymp:[],shop:SEED.shop};
  if(!db.q.en)db.q.en=SEED.q.en;
- let shopUpdated=false;
- if(!Array.isArray(db.shop)||!db.shop.length||!db.shop[0]||!db.shop[0].s){db.shop=SEED.shop;shopUpdated=true;}
- else{
-  const known=new Set(db.shop.map(x=>x.id));
-  const fresh=SEED.shop.filter(x=>!known.has(x.id));
-  if(fresh.length){db.shop.push(...fresh);shopUpdated=true;}
- }
+ if(!db.shop||!db.shop[0]||!db.shop[0].s)db.shop=SEED.shop;
  const lb=JSON.parse(await K.get('lb')||'{}');
  const sv=()=>K.put('db',JSON.stringify(db)),sl=()=>K.put('lb',JSON.stringify(lb));
- if(shopUpdated)await sv();
  const gu=async n=>{const u=JSON.parse(await K.get('u:'+n)||'null');if(u&&(typeof u.eq!=='object'||!u.eq))u.eq={};return u},su=(n,u)=>K.put('u:'+n,JSON.stringify(u));
  const pub=u=>({nick:u.nick,coins:u.coins,xp:u.xp,own:u.own,eq:u.eq,st:u.st,lang:u.lang,br:Math.max(0,3-(u.bd&&u.bd.d===new Date().toISOString().slice(0,10)?u.bd.n:0)),bc:u.bc||[]});
  const can=s=>A&&A.r==='t'&&(A.s==='admin'||A.s===s),adm=A&&A.r==='t'&&A.s==='admin';
@@ -76,7 +69,7 @@ export async function onRequest({request:req,env,params}){
     const L=(db.q[body.subject]||[]).flat();if(!L.length)return E('У предмета немає питань');
     qs=L.sort(()=>Math.random()-.5).slice(0,Math.min(+body.n||10,30))}
    const code=String(100000+Math.floor(Math.random()*900000));
-   await gd(code,'init',{qs,per:Math.min(Math.max(+body.per||20,5),60),subject:body.subject,mode:['team','race','heist'].includes(body.mode)?body.mode:'classic',dur:Math.min(Math.max(+body.mins||5,1),30)*60});
+   await gd(code,'init',{qs,per:Math.min(Math.max(+body.per||20,5),60),subject:body.subject,mode:['team','race','heist','robotrun'].includes(body.mode)?body.mode:'classic',dur:Math.min(Math.max(+body.mins||5,1),30)*60});
    return J({code});}
   const a=gm[2]||'state';
   if(['start','next','end'].includes(a)){if(A.r!=='t')return J({err:'Тільки вчитель'},403);return RR(a,{s:A.s})}
@@ -84,9 +77,11 @@ export async function onRequest({request:req,env,params}){
   if(a==='state')return RR('state',{nick:u?u.nick:''});
   if(!u)return E('Тільки учні');
   if(a==='join')return RR('join',{nick:u.nick,eq:u.eq});
+  if(a==='move')return RR('move',{nick:u.nick,dx:body.dx,dy:body.dy});
+  if(a==='boost')return RR('boost',{nick:u.nick});
   if(a==='fifty')return RR('fifty',{nick:u.nick});
   if(a==='chest')return RR('chest',{nick:u.nick,k:+body.k});
-  if(a==='answer')return RR('answer',{nick:u.nick,k:body.k});
+  if(a==='answer')return RR('answer',{nick:u.nick,k:body.k,qi:body.qi});
   if(a==='claim'){const r=await gd(gm[1],'state',{nick:u.nick});
    if(r.phase!=='end'||!r.me)return E('Гра ще триває');
    u.gc=u.gc||[];if(u.gc.includes(gm[1]))return J({gain:0,me:pub(u)});
