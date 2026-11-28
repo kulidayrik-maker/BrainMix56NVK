@@ -209,7 +209,7 @@
    const blur=()=>{keys.clear();setDir(0,0)};
    window.__rrKeyHandlers={kd,ku,blur};window.addEventListener('keydown',kd,{passive:false});window.addEventListener('keyup',ku);window.addEventListener('blur',blur);
   }
-  sendTimer=setInterval(()=>sendMove(true),260);
+  sendTimer=setInterval(()=>{if(dir.x||dir.y)sendMove(true)},600);
  }
  function mount(s,h,o){state=s;host=h;opts=o||{};lastStatePerf=performance.now();canvas=document.getElementById('rrCanvas');if(!canvas){stopControls();if(raf){cancelAnimationFrame(raf);raf=0;}return}
   canvas.tabIndex=0;canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Арена втечі від робота. Керування — WASD, стрілки або джойстик.');

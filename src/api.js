@@ -73,16 +73,17 @@ export async function onRequest({request:req,env,params}){
    return J({code});}
   const a=gm[2]||'state';
   if(['start','next','end'].includes(a)){if(A.r!=='t')return J({err:'Тільки вчитель'},403);return RR(a,{s:A.s})}
-  const u=A.r==='s'?await gu(A.n):null;
-  if(a==='state')return RR('state',{nick:u?u.nick:''});
-  if(!u)return E('Тільки учні');
-  if(a==='join')return RR('join',{nick:u.nick,eq:u.eq});
-  if(a==='move')return RR('move',{nick:u.nick,dx:body.dx??body.x??0,dy:body.dy??body.y??0});
-  if(a==='boost')return RR('boost',{nick:u.nick});
-  if(a==='fifty')return RR('fifty',{nick:u.nick});
-  if(a==='chest')return RR('chest',{nick:u.nick,k:+body.k});
-  if(a==='answer')return RR('answer',{nick:u.nick,k:body.k,qi:body.qi});
-  if(a==='claim'){const r=await gd(gm[1],'state',{nick:u.nick});
+  // Нік береться з підписаного токена — без читання KV на кожен запит (економить ліміти Cloudflare)
+   const nk=A.r==='s'?A.n:'';
+   if(a==='state')return RR('state',{nick:nk});
+   if(!nk)return E('Тільки учні');
+   if(a==='join'){const u=await gu(nk);if(!u)return J({err:'Немає акаунта'},401);return RR('join',{nick:u.nick,eq:u.eq});}
+   if(a==='move')return RR('move',{nick:nk,dx:body.dx??body.x??0,dy:body.dy??body.y??0});
+   if(a==='boost')return RR('boost',{nick:nk});
+   if(a==='fifty')return RR('fifty',{nick:nk});
+   if(a==='chest')return RR('chest',{nick:nk,k:+body.k});
+   if(a==='answer')return RR('answer',{nick:nk,k:body.k,qi:body.qi});
+   if(a==='claim'){const u=await gu(nk);if(!u)return J({err:'Немає акаунта'},401);const r=await gd(gm[1],'state',{nick:u.nick});
    if(r.phase!=='end'||!r.me)return E('Гра ще триває');
    u.gc=u.gc||[];if(u.gc.includes(gm[1]))return J({gain:0,me:pub(u)});
    const rk=r.players.findIndex(x=>x.n===u.nick),g=([30,20,10][rk]||5)+r.me.c*2;

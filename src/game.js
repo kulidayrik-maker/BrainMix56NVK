@@ -93,6 +93,9 @@ export class Game{
   }
   if(!g)return R({err:'Гри з таким PIN не існує'});
   let changed=advanceRobot(g,now);const P=Object.values(g.players),robot=g.mode==='robotrun',race=g.mode==='race',n=g.qs.length;
+  // автоматичні переходи: питання закінчується за таймером або коли відповіли всі; гонка — коли вийшов час або всі фінішували
+  if(g.phase==='q'&&(now>=g.t0+g.per*1000||(P.length&&P.every(p=>p.ans[g.qi]))))g.phase='result';
+  if(g.phase==='race'&&(now>=g.end||(P.length&&P.every(p=>p.i>=n))))g.phase='end';
   if(['start','next','end'].includes(a)){
    if(!(b.s==='admin'||b.s===g.subject))return R({err:'Це не твоя гра'});
    if(a==='start'&&g.phase==='lobby'){
@@ -137,8 +140,8 @@ export class Game{
   if(a==='move'&&robot){
    if(!['run','warning'].includes(g.phase)||!p||p.alive===false)return R({err:'Ти вже не можеш рухатися'});
    let dx=clamp(Number(b.dx)||0,-1,1),dy=clamp(Number(b.dy)||0,-1,1),m=Math.hypot(dx,dy);
-   if(m>1){dx/=m;dy/=m;}p.dir={x:dx,y:dy};p.dirUntil=now+720;
-   await save();return R({ok:1});
+   if(m>1){dx/=m;dy/=m;}p.dir={x:dx,y:dy};p.dirUntil=now+1600;
+   return R({ok:1}); // позиція живе в пам'яті Durable Object — без запису в сховище на кожен рух
   }
   if(a==='chest'){const c=p&&p.ch&&p.ch[g.qi];
    if(g.mode==='heist'&&g.phase==='result'&&c&&c.k<0&&[0,1,2].includes(b.k)){
