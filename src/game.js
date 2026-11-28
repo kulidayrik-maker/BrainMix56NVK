@@ -6,6 +6,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rand=(a,b)=>a+Math.random()*(b-a);
 
 const ROBOT_GOAL = 15;
+const GHOST_NEED = 3; // скільки правильних відповідей поспіль потрібно привиду, щоб повернутись
 const ROBOT_COLS = 12;
 const ROBOT_ROWS = 8;
 const ROBOT_RUN_MS = 9000;
@@ -119,6 +120,13 @@ export class Game{
   if(robot&&changed)await save();
   if(a==='answer'){
    if(robot){
+    if(p&&p.alive===false&&['run','warning'].includes(g.phase)){
+     const qi=Number.isInteger(+b.qi)?+b.qi:p.ri;if(qi!==p.ri)return R({err:'Це питання вже застаріло'});
+     const q=g.qs[p.ri%n],ok=+b.k===q.c;p.lastRobotAns={ok,at:now};p.ri=(p.ri+1)%n;p.gh=ok?(p.gh||0)+1:0;
+     let revived=false;
+     if(p.gh>=GHOST_NEED){p.gh=0;p.alive=true;p.x=rand(7,93);p.y=rand(7,93);p.dir={x:0,y:0};p.dirUntil=0;p.lastMove=now;p.revived=(p.revived||0)+1;revived=true}
+     await save();return R({ok:1,correct:ok,revived,gh:p.gh||0,need:GHOST_NEED});
+    }
     if(g.phase!=='qa'||!p)return R({err:'Зараз не можна відповідати'});
     const qi=Number.isInteger(+b.qi)?+b.qi:p.ri;
     if(qi!==p.ri)return R({err:'Це питання вже застаріло'});
@@ -160,7 +168,7 @@ export class Game{
   }
   if(a==='fifty'){if(race&&p&&p.pu>0&&!p.hid.length&&p.i<n){const c=g.qs[p.i].c;
     p.hid=sh([0,1,2,3].filter(i=>i!==c)).slice(0,2);p.pu--;await save()}return R({ok:1});}
-  const cq=robot?(g.phase==='qa'&&p?g.qs[p.ri%n]:null):(race?(p&&p.i<n?g.qs[p.i]:null):g.qs[g.qi]);
+  const cq=robot?((g.phase==='qa'||(p&&p.alive===false&&['run','warning'].includes(g.phase)))&&p?g.qs[p.ri%n]:null):(race?(p&&p.i<n?g.qs[p.i]:null):g.qs[g.qi]);
   const res=g.phase==='result';
   const robotLeft=robot?(g.phase==='run'?Math.max(0,(g.runEnd-now)/1000):g.phase==='warning'?Math.max(0,(g.warningEnd-now)/1000):g.phase==='electric'?Math.max(0,(g.electricEnd-now)/1000):0):0;
   return R({mode:g.mode,phase:g.phase,qi:g.qi,n,per:robot?(g.phase==='warning'?15:g.phase==='run'?ROBOT_RUN_MS/1000:g.phase==='electric'?ROBOT_SHOCK_MS/1000:1):(race?g.dur:g.per),
@@ -169,6 +177,6 @@ export class Game{
    tm:g.mode==='team'?[0,1].map(t=>P.filter(x=>x.t===t).reduce((a,x)=>a+x.s,0)):undefined,
    q:cq?{q:cq.q,a:cq.a,c:robot?undefined:res?cq.c:undefined,cnt:res?cq.a.map((_,i)=>P.filter(x=>x.ans[g.qi]&&x.ans[g.qi].k===i).length):undefined,i:robot?p.ri:undefined}:null,
    robot:robot?{progress:g.progress||0,goal:ROBOT_GOAL,wave:g.wave||0,runLeft:g.phase==='run'?Math.max(0,(g.runEnd-now)/1000):0,timeLeft:g.phase==='warning'?Math.max(0,(g.warningEnd-now)/1000):0,electricLeft:g.phase==='electric'?Math.max(0,(g.electricEnd-now)/1000):0,safeTiles:g.safeTiles||[],totalLeft:g.totalEnd?Math.max(0,(g.totalEnd-now)/1000):0,aliveCount:robotAlive(g).length,deadCount:Object.values(g.players).filter(pl=>pl.alive===false).length,lastEliminated:g.lastEliminated||0,reason:g.reason||''}:undefined,
-   me:p?{cs:p.ch&&p.ch[g.qi]?(p.ch[g.qi].k<0?'open':'done'):'',cr:p.ch&&p.ch[g.qi]?p.ch[g.qi].r:null,ev:(p.ev||[]).filter(x=>x.q===g.qi).map(x=>x.t),s:p.s,st:p.st,c:p.c,i:robot?p.ri:p.i,pu:p.pu,hid:p.hid,t:p.t,ans:robot?p.lastRobotAns:p.ans[g.qi],charge:0,correct:p.correct||0,wrong:p.wrong||0,x:p.x,y:p.y,alive:p.alive!==false}:null});
+   me:p?{cs:p.ch&&p.ch[g.qi]?(p.ch[g.qi].k<0?'open':'done'):'',cr:p.ch&&p.ch[g.qi]?p.ch[g.qi].r:null,ev:(p.ev||[]).filter(x=>x.q===g.qi).map(x=>x.t),s:p.s,st:p.st,c:p.c,i:robot?p.ri:p.i,pu:p.pu,hid:p.hid,t:p.t,ans:robot?p.lastRobotAns:p.ans[g.qi],charge:0,correct:p.correct||0,wrong:p.wrong||0,x:p.x,y:p.y,alive:p.alive!==false,gh:p.gh||0,rv:p.revived||0,need:GHOST_NEED}:null});
  }
 }

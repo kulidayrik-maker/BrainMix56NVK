@@ -15,6 +15,21 @@ async function mk(env,p){const b=btoa(unescape(encodeURIComponent(JSON.stringify
 async function ck(env,req){const [b,s]=(req.headers.get('authorization')||'').slice(7).split('.');if(!s||s!==await sig(env,b))return null;try{const p=JSON.parse(decodeURIComponent(escape(atob(b))));return p.e>Date.now()?p:null}catch{return null}}
 
 const LGS=['de','es','en'];
+// ===== v14: серії днів, завдання дня, статистика для звітів =====
+const td=()=>new Date().toISOString().slice(0,10),yd=()=>new Date(Date.now()-864e5).toISOString().slice(0,10);
+const SUBJ=SEED.subjects.map(s=>s.id),BON={3:5,7:15,14:30,30:60};
+const QS=[{id:'c10',r:10,ok:d=>d.c>=10},{id:'m2',r:10,ok:d=>d.m.length>=2},{id:'n3',r:15,ok:d=>d.n>=3}];
+const dqv=u=>u.dq&&u.dq.d===td()?u.dq:{d:td(),c:0,m:[],n:0,cl:[]};
+const skv=u=>{const s=u.sk;return{n:s&&(s.d===td()||s.d===yd())?s.n:0,t:!!(s&&s.d===td()),best:s&&s.best||0,bd:s&&s.bd===td()?s.bb:0}};
+function act(u,kind,s,c,t,w){
+ u.last=Date.now();const d=u.dq=dqv(u);d.n++;if(!d.m.includes(kind))d.m.push(kind);
+ if(kind!=='game'&&t>0){d.c+=c;u.tot=u.tot||[0,0];u.tot[0]+=c;u.tot[1]+=t;
+  if(SUBJ.includes(s)){u.ac=u.ac||{};const a=u.ac[s]||[0,0];u.ac[s]=[a[0]+c,a[1]+t]}
+  if(Array.isArray(w)){u.ms=u.ms||{};for(const x of w.slice(0,20)){const k=(SUBJ.includes(s)?s:'-')+'|'+String(x).slice(0,80);u.ms[k]=(u.ms[k]||0)+1}
+   const ks=Object.keys(u.ms);if(ks.length>40)for(const k of ks.sort((a,b)=>u.ms[a]-u.ms[b]).slice(0,ks.length-40))delete u.ms[k]}}
+ const k=u.sk||{d:'',n:0,best:0};
+ if(k.d!==td()){k.n=k.d===yd()?k.n+1:1;k.d=td();k.best=Math.max(k.best||0,k.n);if(BON[k.n]){u.coins+=BON[k.n];u.xp+=BON[k.n];k.bd=td();k.bb=BON[k.n]}}
+ u.sk=k}
 function cleanQs(raw){
  if(!Array.isArray(raw)||!raw.length)return{err:'Додай питання'};
  if(raw.length>50)return{err:'Максимум 50 питань'};
@@ -30,13 +45,14 @@ export async function onRequest({request:req,env,params}){
  const path=[].concat(params.path||[]).join('/'),body=req.method==='POST'?await req.json().catch(()=>({})):{};
  const A=await ck(env,req),K=env.BM;
  if(!K)return E('KV namespace BM не підключено');
- const db=JSON.parse(await K.get('db')||'null')||{q:SEED.q,olymp:[],shop:SEED.shop};
+ const dbr=await K.get('db'),db=JSON.parse(dbr||'null')||{q:SEED.q,olymp:[],shop:SEED.shop};
  if(!db.q.en)db.q.en=SEED.q.en;
  if(!db.shop||!db.shop[0]||!db.shop[0].s)db.shop=SEED.shop;
  const lb=JSON.parse(await K.get('lb')||'{}');
  const sv=()=>K.put('db',JSON.stringify(db)),sl=()=>K.put('lb',JSON.stringify(lb));
+ if(dbr&&(db.sv||0)<14){for(const it of SEED.shop)if(it.v===14&&!db.shop.some(x=>x.id===it.id))db.shop.push(it);db.sv=14;await sv()}
  const gu=async n=>{const u=JSON.parse(await K.get('u:'+n)||'null');if(u&&(typeof u.eq!=='object'||!u.eq))u.eq={};return u},su=(n,u)=>K.put('u:'+n,JSON.stringify(u));
- const pub=u=>({nick:u.nick,coins:u.coins,xp:u.xp,own:u.own,eq:u.eq,st:u.st,lang:u.lang,br:Math.max(0,3-(u.bd&&u.bd.d===new Date().toISOString().slice(0,10)?u.bd.n:0)),bc:u.bc||[]});
+ const pub=u=>({nick:u.nick,coins:u.coins,xp:u.xp,own:u.own,eq:u.eq,st:u.st,lang:u.lang,br:Math.max(0,3-(u.bd&&u.bd.d===new Date().toISOString().slice(0,10)?u.bd.n:0)),bc:u.bc||[],sk:skv(u),dq:dqv(u)});
  const can=s=>A&&A.r==='t'&&(A.s==='admin'||A.s===s),adm=A&&A.r==='t'&&A.s==='admin';
  const sync=(u)=>{lb[u.nick]={c:u.coins,x:u.xp,a:u.eq}};
  const nick=String(body.nick||'').trim().slice(0,16);
@@ -87,7 +103,7 @@ export async function onRequest({request:req,env,params}){
    if(r.phase!=='end'||!r.me)return E('Гра ще триває');
    u.gc=u.gc||[];if(u.gc.includes(gm[1]))return J({gain:0,me:pub(u)});
    const rk=r.players.findIndex(x=>x.n===u.nick),g=([30,20,10][rk]||5)+r.me.c*2;
-   u.gc.push(gm[1]);u.coins+=g;u.xp+=g;sync(u);await su(u.nick,u);await sl();return J({gain:g,rank:rk+1,me:pub(u)});}
+   u.gc.push(gm[1]);u.coins+=g;u.xp+=g;act(u,'live','',r.me.c||0,0);sync(u);await su(u.nick,u);await sl();return J({gain:g,rank:rk+1,me:pub(u)});}
   return E('?');}
  if(A.r==='s'){
   const u=await gu(A.n);if(!u)return J({err:'Немає акаунта'},401);
@@ -97,13 +113,14 @@ export async function onRequest({request:req,env,params}){
    const g=body.mode==='blitz'?c*3:body.mode==='game'?c*2:c*2+(t&&c===t?5:0);
    u.coins+=g;u.xp+=g;
    if(body.mode==='quiz'){const k=body.s+':'+body.l;u.st[k]=Math.max(u.st[k]||0,c)}
+   act(u,['quiz','blitz','game'].includes(body.mode)?body.mode:'quiz',body.mode==='quiz'?body.s:'',c,t,body.w);
    sync(u);await su(u.nick,u);await sl();return J({gain:g,me:pub(u)});}
   if(path==='olres'){
    const o=db.olymp.find(x=>x.id===body.id);
    if(!o||o.until<Date.now())return E('Олімпіаду завершено');
    o.res=o.res||{};if(o.res[u.nick])return E('Ти вже брав(ла) участь');
    const c=Math.min(+body.c||0,o.qs.length);o.res[u.nick]={c,ms:+body.ms||0};
-   const g=c*5;u.coins+=g;u.xp+=g;sync(u);
+   const g=c*5;u.coins+=g;u.xp+=g;act(u,'olymp',o.subject,c,o.qs.length);sync(u);
    await sv();await su(u.nick,u);await sl();return J({gain:g,me:pub(u)});}
   if(path==='buy'){
    const it=db.shop.find(x=>x.id===body.id);
@@ -120,7 +137,7 @@ export async function onRequest({request:req,env,params}){
    if(u.bd.n>=3)return E('Сьогодні раунди закінчились — приходь завтра');
    const t=Math.min(Math.max(+body.t||0,0),5),c=Math.min(Math.max(+body.c||0,0),t),dm=Math.min(c,b.hp);
    u.bd.n++;b.hp-=dm;b.hits[u.nick]=(b.hits[u.nick]||0)+dm;if(b.hp<=0)b.won=Date.now();
-   const g=c*2;u.coins+=g;u.xp+=g;sync(u);
+   const g=c*2;u.coins+=g;u.xp+=g;act(u,'boss',b.subject,c,t);sync(u);
    await sv();await su(u.nick,u);await sl();return J({gain:g,hp:b.hp,me:pub(u)});}
   if(path==='bossclaim'){
    const b=db.boss;if(!b||b.hp>0)return E('Бос ще живий');
@@ -128,6 +145,7 @@ export async function onRequest({request:req,env,params}){
    u.bc=u.bc||[];if(u.bc.includes(b.id))return E('Нагороду вже отримано');
    const top=Object.entries(b.hits).sort((x,y)=>y[1]-x[1])[0][0]===u.nick,g=40+(top?30:0);
    u.bc.push(b.id);u.coins+=g;u.xp+=g;sync(u);await su(u.nick,u);await sl();return J({gain:g,top,me:pub(u)});}
+  if(path==='qclaim'){const q=QS.find(x=>x.id===body.id),d=dqv(u);if(!q||d.cl.includes(q.id)||!q.ok(d))return E('Ще не виконано');u.dq=d;d.cl.push(q.id);u.coins+=q.r;u.xp+=q.r;sync(u);await su(u.nick,u);await sl();return J({gain:q.r,me:pub(u)});}
   if(path==='setlang'){if(!LGS.includes(body.lang))return E('?');u.lang=body.lang;await su(u.nick,u);return J({me:pub(u)});}
   if(path==='setlook'){const h=+body.hair;if(Number.isInteger(h)&&h>=0&&h<6)u.eq.hair=h;if(/^#[0-9a-f]{6}$/i.test(body.hc))u.eq.hc=body.hc;sync(u);await su(u.nick,u);await sl();return J({me:pub(u)});}
   if(path==='setcol'){if(!/^#[0-9a-f]{6}$/i.test(body.col))return E('?');u.eq.col=body.col;sync(u);await su(u.nick,u);await sl();return J({me:pub(u)});}
@@ -157,6 +175,13 @@ export async function onRequest({request:req,env,params}){
   db.boss={id:'b'+Date.now(),title:t,e:String(body.e||'🐉').slice(0,8),subject:body.subject,hp,max:hp,
    until:Date.now()+Math.min(Math.max(+body.days||7,1),30)*864e5,qs,hits:{}};
   await sv();return J({ok:1});}
+ if(path==='report'){
+  const L=await K.list({prefix:'u:'}),us=[];
+  for(const k of L.keys){const u=JSON.parse(await K.get(k.name)||'null');if(u)us.push(u)}
+  const rows=us.map(u=>({n:u.nick,c:u.coins,x:u.xp,sk:skv(u).n,la:u.last||0,tot:adm?u.tot||[0,0]:[0,0],ac:adm?u.ac||{}:(u.ac&&u.ac[A.s]?{[A.s]:u.ac[A.s]}:{})}));
+  const ms={};for(const u of us)for(const [k,v] of Object.entries(u.ms||{})){if(!adm&&k.split('|')[0]!==A.s)continue;ms[k]=(ms[k]||0)+v}
+  const top=Object.entries(ms).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,n])=>({s:k.split('|')[0],q:k.slice(k.indexOf('|')+1),n}));
+  return J({rows,top});}
  if(!adm)return J({err:'Тільки класний керівник'},403);
  if(path==='shop'){db.shop=body.items;await sv();return J({ok:1});}
  if(path==='coins'){const u=await gu(nick);if(!u)return E('Немає такого учня');
