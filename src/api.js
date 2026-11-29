@@ -50,7 +50,7 @@ export async function onRequest({request:req,env,params}){
  if(!db.shop||!db.shop[0]||!db.shop[0].s)db.shop=SEED.shop;
  const lb=JSON.parse(await K.get('lb')||'{}');
  const sv=()=>K.put('db',JSON.stringify(db)),sl=()=>K.put('lb',JSON.stringify(lb));
- if(dbr&&(db.sv||0)<14){for(const it of SEED.shop)if(it.v===14&&!db.shop.some(x=>x.id===it.id))db.shop.push(it);db.sv=14;await sv()}
+ if(dbr&&(db.sv||0)<16){for(const it of SEED.shop)if(it.v>(db.sv||0)&&!db.shop.some(x=>x.id===it.id))db.shop.push(it);db.sv=16;await sv()}
  const gu=async n=>{const u=JSON.parse(await K.get('u:'+n)||'null');if(u&&(typeof u.eq!=='object'||!u.eq))u.eq={};return u},su=(n,u)=>K.put('u:'+n,JSON.stringify(u));
  const pub=u=>({nick:u.nick,coins:u.coins,xp:u.xp,own:u.own,eq:u.eq,st:u.st,lang:u.lang,br:Math.max(0,3-(u.bd&&u.bd.d===new Date().toISOString().slice(0,10)?u.bd.n:0)),bc:u.bc||[],sk:skv(u),dq:dqv(u)});
  const can=s=>A&&A.r==='t'&&(A.s==='admin'||A.s===s),adm=A&&A.r==='t'&&A.s==='admin';

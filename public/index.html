@@ -2,6 +2,14 @@
 <html lang="uk"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BrainMix 5 · НВК №56 Херсон</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#080b16">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BrainMix">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" type="image/png" href="/favicon.png">
 <style>
 :root{--bg:#080b16;--t:#f4f6ff;--m:#9aa6c4;--a:#8b6cff;--c:#35c9ff;--g:#39db8a;--r:#ff647a;--y:#ffd76a}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,Segoe UI,sans-serif;color:var(--t);background:var(--bg);overflow-x:hidden}
@@ -94,7 +102,7 @@ function olymp(){const O=S.d.olymp;V(`<div class=card><h1>🏆 Олімпіад�
 function ogo(id){const o=S.d.olymp.find(x=>x.id===id);run(o.qs,{n:o.qs.length,per:30,title:'🏆 '+e(o.title),end:async(c,t,ms)=>{try{const j=await api('olres',{id,c,ms});S.me=j.me;S.d=await api('data');head();done(c,t,j.gain,'go("olymp")')}catch(x){tst(x);go('olymp')}}})}
 async function lb(){const L=await api('lb'),A=Object.entries(L).sort((a,b)=>b[1].x-a[1].x).slice(0,30);
  V(`<div class=card><h1>📊 Рейтинг класу</h1><table>${A.map((r,i)=>`<tr><td>${['🥇','🥈','🥉'][i]||i+1}</td><td><span style="display:flex;align-items:center;gap:8px">${av(r[1].a,30)} ${e(r[0])}</span></td><td>🪙 ${r[1].c}</td><td>XP ${r[1].x}</td></tr>`).join('')||'<tr><td class=m>Порожньо</td></tr>'}</table></div>`)}
-const SL=[['hat','🎩 Капелюхи'],['face','🕶️ Обличчя'],['outfit','👕 Одяг'],['pet','🐾 Улюбленці'],['bg','🌌 Фон']],COLS=['#ffcf9f','#f1c27d','#e0ac69','#c68642','#8d5524','#a8e6cf','#b5a7ff'];let SS='hat',AVN=0;
+const SL=[['hat','🎩 Капелюхи'],['face','🕶️ Обличчя'],['outfit','👕 Одяг'],['pet','🐾 Улюбленці'],['bg','🌌 Фон'],['anim','🎬 Анімація'],['aura','✨ Аура']],COLS=['#ffcf9f','#f1c27d','#e0ac69','#c68642','#8d5524','#a8e6cf','#b5a7ff'];let SS='hat',AVN=0;
 const HCS=['#2b1b12','#5a3a22','#c9892b','#e8c15a','#1f1f2e','#d84a7a','#4f8cff'],SH=['#6a7cff','#ff6b6b','#2fbf71','#f5a623','#a855f7','#14b8c4'];
 function shop(){const eq=S.me.eq||{};
  V(`<div class=card><h1>🛍 Магазин</h1><p class=m>Одягай свого героя! Він з'являється в рейтингу та Live-іграх.</p></div><div class=shopw><div class=card style="text-align:center;margin:0">${av(eq,170)}<div class=lv style="justify-content:center">${COLS.map(c=>`<span onclick="setcol('${c}')" style="width:28px;height:28px;border-radius:50%;background:${c};cursor:pointer;border:3px solid ${(eq.col||COLS[0])===c?'#fff':'transparent'}"></span>`).join('')}</div><p class=m>Колір шкіри</p><div class=lv style="justify-content:center">${HCS.map(c=>`<span onclick="look('hc','${c}')" style="width:26px;height:26px;border-radius:50%;background:${c};cursor:pointer;border:3px solid ${(eq.hc||HCS[0])===c?'#fff':'transparent'}"></span>`).join('')}</div><p class=m>Колір волосся</p><div class=lv style="justify-content:center">${['💇','⚡','💁‍♀️','🌀','🎀','🥚'].map((x,k)=>`<button class="btn ${(eq.hair||0)===k?'p':''}" style="padding:8px 11px" onclick="look('hair',${k})">${x}</button>`).join('')}</div><p class=m>Зачіска</p></div>
@@ -290,6 +298,16 @@ async function bsave(){try{const b={subject:$('#ss').value,e:$('#be').value||'�
  await api('boss',b,S.tt);S.d=await api('data');tst('Боса створено 🐉');tboss()}catch(x){tst(x)}}
 async function bdel(){if(!confirm('Видалити боса?'))return;try{await api('boss',{del:1},S.tt);S.d=await api('data');tboss()}catch(x){tst(x)}}
 
+/* ===== застосунок (PWA): реєстрація та кнопка «Встановити» ===== */
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+let IP=null;const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function instBtn(){if(isApp()||document.getElementById('inst'))return;const b=document.createElement('button');b.id='inst';b.className='btn p';b.textContent='📲 Встановити застосунок';
+ b.style.cssText='position:fixed;right:14px;bottom:14px;z-index:50;box-shadow:0 8px 28px #0008';
+ b.onclick=async()=>{if(IP){IP.prompt();const r=await IP.userChoice;IP=null;if(r.outcome==='accepted')b.remove()}else tst(isIOS?'На iPhone/iPad: натисни «Поділитись» ⬆️ → «На екран Додому»':'Відкрий меню браузера ⋮ → «Встановити застосунок» / «Додати на головний екран»')};
+ document.body.append(b)}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();IP=e;instBtn()});
+addEventListener('appinstalled',()=>{const b=document.getElementById('inst');if(b)b.remove();tst('✅ BrainMix встановлено!')});
+if(isIOS)addEventListener('load',()=>setTimeout(instBtn,2500));
 const pinHash=()=>{const m=location.hash.match(/pin=(\d{6})/);return m?m[1]:''};
 async function autoJoin(){const c=S.pin;if(!c||!S.me||!S.me.lang)return false;S.pin='';history.replaceState(null,'',location.pathname+location.search);S.tab='live';head();
  try{await api('game/'+c+'/join',{});GC=c;SIG='';lpoll(false)}catch(x){tst(x);go('home')}return true}

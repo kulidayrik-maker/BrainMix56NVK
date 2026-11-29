@@ -53,6 +53,24 @@ svg [class*=av]{transform-box:fill-box}
 @keyframes avrh{to{filter:hue-rotate(360deg)}}
 .avmu{transform-origin:50% 50%;animation:avmw 1.4s ease-in-out infinite alternate}
 @keyframes avmw{from{transform:rotate(-2.5deg) scaleX(.95)}to{transform:rotate(2.5deg) scaleX(1.06)}}
+.avx1{animation:avxd .85s ease-in-out infinite}
+@keyframes avxd{0%,100%{transform:rotate(-6deg) translateY(0)}25%{transform:rotate(0) translateY(-6px)}50%{transform:rotate(6deg) translateY(0)}75%{transform:rotate(0) translateY(-6px)}}
+.avx2{animation:avxj 1s cubic-bezier(.3,0,.4,1) infinite}
+@keyframes avxj{0%,100%{transform:translateY(0) scale(1.05,.93)}35%{transform:translateY(-15px) scale(.97,1.05)}65%{transform:translateY(0) scale(1.05,.93)}80%{transform:translateY(0) scale(1)}}
+.avx3{animation:avxs 3.2s ease-in-out infinite}
+@keyframes avxs{0%,65%,100%{transform:scaleX(1)}82%{transform:scaleX(-1)}}
+.avx4{animation:avxf 3.2s ease-in-out infinite alternate}
+@keyframes avxf{from{transform:translateY(1px) rotate(-2deg)}to{transform:translateY(-8px) rotate(2deg)}}
+.avx5{animation:avxl 2.4s linear infinite}
+@keyframes avxl{0%,55%,100%{transform:none}60%{transform:translate(-1.6px,0) rotate(-2.5deg)}65%{transform:translate(1.6px,-2px) rotate(2.5deg)}70%{transform:translate(-1.6px,0) rotate(-2.5deg)}75%{transform:translate(1.6px,-2px) rotate(2.5deg)}80%{transform:translate(-1px,0) rotate(-1.5deg)}85%{transform:translate(1px,-1px) rotate(1.5deg)}}
+.avhi{animation:avhw .45s ease-in-out infinite alternate}
+@keyframes avhw{from{transform:rotate(-16deg)}to{transform:rotate(26deg)}}
+.avzp{animation:avzf 1.1s steps(1) infinite}
+@keyframes avzf{0%{opacity:0}10%{opacity:1}25%{opacity:.15}40%{opacity:1}55%,100%{opacity:0}}
+.avzo{animation:avzr 6s linear infinite}@keyframes avzr{to{transform:rotate(360deg)}}
+.avzo.avzi{animation-direction:reverse}
+.avzb{animation:avzq .8s ease-in-out infinite alternate}@keyframes avzq{from{transform:translateY(7px)}to{transform:translateY(-9px)}}
+.avzb.avzc{animation-direction:alternate-reverse}
 @media(prefers-reduced-motion:reduce){svg [class*=av],.avico{animation:none!important}}
 </style>`);
 (()=>{
@@ -142,6 +160,34 @@ ${EYES(-7,3,-28,1.7,2.4)}<circle cx="-8" cy="-21.5" r=".8" fill="#e8587a"/><circ
   b6:sp(16,k=>`<circle class="avfa" cx="${(k*37+9)%96+2}" cy="-6" r="${k%3?1.3:2.1}" fill="#fff" style="animation-duration:${(3.5+k%5*.8).toFixed(1)}s;animation-delay:-${(k*.55).toFixed(2)}s"/>`),
   b7:`<g class="avrb" fill="none" stroke-width="5" opacity=".75"><path d="M6 108Q50 8 94 108" stroke="#ff647a"/><path d="M13 108Q50 22 87 108" stroke="#ffb84d"/><path d="M20 108Q50 36 80 108" stroke="#ffe066"/><path d="M27 108Q50 50 73 108" stroke="#39db8a"/><path d="M34 108Q50 64 66 108" stroke="#35c9ff"/></g><ellipse class="avdr" cx="22" cy="104" rx="16" ry="6" fill="#fff" opacity=".7"/><ellipse class="avdr" cx="80" cy="100" rx="14" ry="5" fill="#fff" opacity=".6" style="animation-delay:-4s"/>`
  });
+
+ /* ---------- v15: анімації героя (слот «Анімація») та аури (слот «Аура») ---------- */
+ const ANI={x1:'avx1',x2:'avx2',x3:'avx3',x4:'avx4',x5:'avx5'};
+ const anAttr=id=>ANI[id]?` class="${ANI[id]}" style="transform-box:view-box;transform-origin:50px 115px"`:'';
+ const HAND={x6:c=>`<g class="avhi" style="transform-box:view-box;transform-origin:80px 100px"><rect x="77.5" y="66" width="9" height="36" rx="4.5" fill="${c}"/><circle cx="82" cy="64" r="6.5" fill="${c}"/></g>`};
+ const XS=[10,88,22,76,6,92,30,68,16,82],YS=[30,40,70,60,90,85,18,24,50,100];
+ const AUR={
+  a1:sp(10,k=>`<path class="avtw" d="M${XS[k]} ${YS[k]}l1.4 3 3 1.4-3 1.4-1.4 3-1.4-3-3-1.4 3-1.4z" fill="#fff6a8" style="animation-delay:-${(k*.3).toFixed(1)}s"/>`),
+  a2:`<ellipse class="avpl" cx="50" cy="98" rx="46" ry="36" fill="#ff7a1a" opacity=".26"/>`+sp(8,k=>`<path class="avem" d="M${[8,20,32,68,80,92,14,86][k]} 112q-4-8 0-16q4 8 0 16z" fill="${k%2?'#ffb02e':'#ff5a1f'}" style="animation-delay:-${(k*.38).toFixed(2)}s"/>`),
+  a3:sp(7,k=>`<text class="avem" x="${[10,24,38,62,76,90,50][k]}" y="110" font-size="${8+k%3*2}" text-anchor="middle" style="animation-delay:-${(k*.45).toFixed(2)}s">${['💖','💗','💕'][k%3]}</text>`),
+  a4:`<ellipse class="avsh" cx="50" cy="90" rx="46" ry="34" fill="#35c9ff" opacity=".16"/><g fill="none" stroke="#bff3ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path class="avzp" d="M14 18l8 14-7 3 9 16"/><path class="avzp" d="M88 22l-8 14 7 3-9 16" style="animation-delay:-.45s"/><path class="avzp" d="M8 64l7 10-6 3 8 14" style="animation-delay:-.8s"/><path class="avzp" d="M94 66l-7 10 6 3-8 14" style="animation-delay:-.25s"/></g>`
+ };
+
+ /* ---------- v16: тематичні анімовані ауры ---------- */
+ const OB='transform-box:view-box;transform-origin:50px 62px';
+ const GL=(c,o)=>`<ellipse class="avpl" cx="50" cy="66" rx="46" ry="42" fill="${c}" opacity="${o}"/>`;
+ const STAR=(x,y,c,k)=>`<path class="avtw" d="M${x} ${y}l1.2 2.6 2.6 1.2-2.6 1.2-1.2 2.6-1.2-2.6-2.6-1.2 2.6-1.2z" fill="${c}" style="animation-delay:-${(k*.37).toFixed(2)}s"/>`;
+ const FLM=(xs,cols)=>sp(xs.length,k=>`<path class="avem" d="M${xs[k]} 112q-4-8 0-17q4 9 0 17z" fill="${cols[k%cols.length]}" style="animation-delay:-${(k*.34).toFixed(2)}s"/>`);
+ const FORM=['π','∑','√','x²','E=mc²','+','÷'];
+ Object.assign(AUR,{
+  a5:GL('#2b7bff',.22)+`<circle class="avzo" cx="50" cy="62" r="45" fill="none" stroke="#7fd0ff" stroke-width="1.6" stroke-dasharray="5 7" style="${OB}"/><text class="avzb" x="13" y="58" font-size="24" font-weight="900" text-anchor="middle" fill="#8fd8ff" stroke="#1d5fd0" stroke-width="1.2" font-family="system-ui,sans-serif">6</text><text class="avzb avzc" x="87" y="58" font-size="24" font-weight="900" text-anchor="middle" fill="#8fd8ff" stroke="#1d5fd0" stroke-width="1.2" font-family="system-ui,sans-serif">7</text>`+sp(6,k=>STAR([20,80,10,90,30,70][k],[22,26,80,84,100,102][k],'#bff3ff',k)),
+  a6:GL('#1e63ff',.24)+`<ellipse class="avpl" cx="50" cy="70" rx="38" ry="38" fill="#35c9ff" opacity=".2" style="animation-delay:-.5s"/><circle class="avzo" cx="50" cy="62" r="46" fill="none" stroke="#9ee7ff" stroke-width="1.8" stroke-dasharray="8 6" style="${OB}"/><circle class="avzo avzi" cx="50" cy="62" r="38" fill="none" stroke="#4aa3ff" stroke-width="1.4" stroke-dasharray="3 7" style="${OB};animation-duration:5s"/>`+FLM([6,15,24,33,67,76,85,94,10],['#35c9ff','#2b6bff','#9ee7ff']),
+  a7:GL('#ffd76a',.16)+`<circle class="avtw" cx="84" cy="20" r="10" fill="#fff6a8"/><text class="avpl" x="84" y="25" font-size="15" text-anchor="middle">💡</text>`+FORM.map((t,k)=>`<text class="avtw" x="${[12,86,10,90,50,26,76][k]}" y="${[36,50,74,86,14,100,102][k]}" font-size="${k===4?8:11}" font-weight="700" text-anchor="middle" fill="${['#7fd0ff','#ffd76a'][k%2]}" font-family="Georgia,serif" style="animation-delay:-${(k*.55).toFixed(2)}s">${t}</text>`).join(''),
+  a8:GL('#7c3aed',.2)+`<circle cx="50" cy="62" r="45" fill="none" stroke="#b9a5ff" stroke-width=".8" opacity=".5"/><circle cx="50" cy="62" r="31" fill="none" stroke="#b9a5ff" stroke-width=".8" opacity=".4"/><g class="avzo" style="${OB};animation-duration:8s"><circle cx="95" cy="62" r="4" fill="#ffb84d"/><ellipse cx="95" cy="62" rx="7" ry="1.6" fill="none" stroke="#ffe3a3" stroke-width="1"/></g><g class="avzo avzi" style="${OB};animation-duration:5s"><circle cx="81" cy="62" r="2.6" fill="#7fd0ff"/></g>`+sp(8,k=>STAR([8,90,20,78,12,88,34,66][k],[16,22,40,52,90,96,6,8][k],'#fff',k)),
+  a9:GL('#39ff7a',.1)+sp(14,k=>`<text class="avfa" x="${k*7+4}" y="0" font-size="${7+k%3*2}" fill="${k%4?'#39ff7a':'#c9ffd9'}" font-family="monospace" style="animation-duration:${(2.6+k%5*.6).toFixed(1)}s;animation-delay:-${(k*.43).toFixed(2)}s">${'10110100101101'[k]}</text>`),
+  a10:GL('#ffc83d',.22)+sp(7,k=>{const x=[10,22,34,66,78,90,50][k];return `<g class="avem" style="animation-delay:-${(k*.5).toFixed(2)}s"><circle cx="${x}" cy="110" r="4.2" fill="#ffc83d" stroke="#c9890b" stroke-width="1"/><circle cx="${x}" cy="110" r="2" fill="none" stroke="#fff0a8" stroke-width=".8"/></g>`})+sp(5,k=>STAR([14,84,24,74,50][k],[30,40,64,76,12][k],'#fff0a8',k)),
+  a11:`<g class="avrb">${GL('#ff647a',.22)}<circle class="avzo" cx="50" cy="62" r="45" fill="none" stroke="#ff647a" stroke-width="3" stroke-dasharray="10 6" style="${OB};animation-duration:9s"/><circle class="avzo avzi" cx="50" cy="62" r="37" fill="none" stroke="#35c9ff" stroke-width="2.4" stroke-dasharray="6 8" style="${OB};animation-duration:6s"/></g>`+sp(6,k=>STAR([12,86,22,76,8,92][k],[26,34,70,64,96,100][k],'#fff',k))
+ });
  window.av=function(q,z=80){q=q||{};AVN++;
   const g=id=>S.d.shop.find(i=>i.id===id),
    emo=(id,x,y,s,c)=>{const i=g(id);return i?`<g class="${c}"><text x="${x}" y="${y}" font-size="${s}" text-anchor="middle">${i.e}</text></g>`:''},
@@ -155,16 +201,18 @@ ${EYES(-7,3,-28,1.7,2.4)}<circle cx="-8" cy="-21.5" r=".8" fill="#e8587a"/><circ
    face=q.face?(FACE[q.face]||emo(q.face,50,60,32,'avpl')):'',
    hat=q.hat?(HATS[q.hat]?`<g class="avhat">${HATS[q.hat]}</g>`:emo(q.hat,50,31,36,'avhat'))+(q.hat==='h5'?SPARK:''):'';
   return `<svg width="${z}" height="${z*1.15}" viewBox="0 0 100 115" style="border-radius:24%;flex:none"><defs><linearGradient id="g${AVN}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><radialGradient id="h${AVN}" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></radialGradient></defs>
-<rect width="100" height="115" fill="url(#g${AVN})"/><circle cx="20" cy="18" r="22" fill="#fff" opacity=".07"/>${BGFX[q.bg]||BGD}
-${hs===2?`<path d="M23 48Q17 98 34 104L66 104Q83 98 77 48Z" fill="${hc}"/>`:''}
-<rect x="43" y="70" width="14" height="16" rx="6" fill="${col}"/><rect x="43" y="70" width="14" height="16" rx="6" fill="url(#h${AVN})"/>${gar}${pet}
-<g class="avhd"><circle cx="26" cy="54" r="5.5" fill="${col}"/><circle cx="74" cy="54" r="5.5" fill="${col}"/>
+<rect width="100" height="115" fill="url(#g${AVN})"/><circle cx="20" cy="18" r="22" fill="#fff" opacity=".07"/>${BGFX[q.bg]||BGD}${AUR[q.aura]||''}
+<g${anAttr(q.anim)}>${hs===2?`<path d="M23 48Q17 98 34 104L66 104Q83 98 77 48Z" fill="${hc}"/>`:''}
+<rect x="43" y="70" width="14" height="16" rx="6" fill="${col}"/><rect x="43" y="70" width="14" height="16" rx="6" fill="url(#h${AVN})"/>${gar}</g>${pet}
+<g${anAttr(q.anim)}><g class="avhd"><circle cx="26" cy="54" r="5.5" fill="${col}"/><circle cx="74" cy="54" r="5.5" fill="${col}"/>
 <ellipse cx="50" cy="52" rx="24" ry="26" fill="${col}"/><ellipse cx="50" cy="52" rx="24" ry="26" fill="url(#h${AVN})"/>${H}
 <g class="avb"><ellipse cx="41" cy="52" rx="4.2" ry="4.8" fill="#fff"/><ellipse cx="59" cy="52" rx="4.2" ry="4.8" fill="#fff"/><circle cx="41.5" cy="52.5" r="2.8" fill="#2a1d3a"/><circle cx="59.5" cy="52.5" r="2.8" fill="#2a1d3a"/><circle cx="42.6" cy="51" r="1" fill="#fff"/><circle cx="60.6" cy="51" r="1" fill="#fff"/></g>
 <path d="M36 44Q41 41 46 44M54 44Q59 41 64 44" stroke="${hc}" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="34" cy="61" r="4" fill="#ff7a9a" opacity=".4"/><circle cx="66" cy="61" r="4" fill="#ff7a9a" opacity=".4"/>
-<path d="M50 54Q48 59 51 59" stroke="#0004" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M42 65Q50 72 58 65" stroke="#7a2a3a" stroke-width="2.4" fill="none" stroke-linecap="round"/>${face}${hat}</g></svg>`};
+<path d="M50 54Q48 59 51 59" stroke="#0004" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M42 65Q50 72 58 65" stroke="#7a2a3a" stroke-width="2.4" fill="none" stroke-linecap="round"/>${face}${hat}</g></g>${HAND[q.anim]?HAND[q.anim](col):''}</svg>`};
  /* значок предмета для магазину */
  window.ico=i=>{
+  if(i.s==='anim')return av({anim:i.id,col:COLS[1],hair:0},62);
+  if(i.s==='aura')return av({aura:i.id,bg:'b1',col:COLS[1],hair:0},62);
   if(PETS[i.id])return `<svg viewBox="-24 -52 58 56" width="66" height="64">${PETS[i.id]}</svg>`;
   if(GAR[i.id])return `<svg viewBox="0 82 100 38" width="88" height="33">${GAR[i.id]}</svg>`;
   if(FACE[i.id])return `<svg viewBox="20 42 60 22" width="84" height="31">${FACE[i.id]}</svg>`;
