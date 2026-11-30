@@ -18,6 +18,11 @@ async function ck(env,req){const [b,s]=(req.headers.get('authorization')||'').sl
 
 const LGS=['de','es'];
 const GOLD_DRAGON={id:'p8',s:'pet',e:'🐉',n:'Золотий дракон',p:1000,v:18};
+const SANTA_SHOP=[{id:'f6',s:'face',e:'🧔🏻',n:'Борода Діда Мороза',p:90,v:21},{id:'santa_suit',s:'outfit',e:'🎅',n:'Костюм Діда Мороза',p:180,v:21}];
+const WINTER_START='2026-11-30',WINTER_END='2026-12-31';
+const winterDate=()=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()),v=Object.fromEntries(p.map(x=>[x.type,x.value]));return `${v.year}-${v.month}-${v.day}`};
+const winterDay=d=>Math.floor((Date.parse(d+'T12:00:00Z')-Date.parse(WINTER_START+'T12:00:00Z'))/864e5)+1;
+const winterPrize=n=>n===12?{item:'winter_cape',name:'Святковий плащ Північного сяйва',icon:'🧥'}:n===24?{item:'a12',name:'Аура Полярного сяйва',icon:'🌌'}:{coins:n===32?200:n%7===0?100:25+n*5};
 const coinGain=(u,n)=>Math.round(n*(u.eq&&u.eq.pet==='p8'?2:1));
 // ===== v14: серії днів, завдання дня, статистика для звітів =====
 const td=()=>new Date().toISOString().slice(0,10),yd=()=>new Date(Date.now()-864e5).toISOString().slice(0,10);
@@ -61,6 +66,7 @@ export async function onRequest({request:req,env,params}){
   if(gold>=0)db.shop[gold]=GOLD_DRAGON;else if(old>=0)db.shop[old]=GOLD_DRAGON;else db.shop.push(GOLD_DRAGON);
   db.shop=db.shop.filter(x=>x.id===GOLD_DRAGON.id||!/крол|rabbit/i.test(String(x.n||''))).filter((x,i)=>i===db.shop.findIndex(y=>y.id===x.id));db.sv=18;await sv()
  }
+ if((db.sv||0)<21){for(const it of SANTA_SHOP)if(!db.shop.some(x=>x.id===it.id))db.shop.push(it);db.sv=21;await sv()}
  const gu=async n=>{const u=JSON.parse(await K.get('u:'+n)||'null');if(u&&(typeof u.eq!=='object'||!u.eq))u.eq={};return u},su=(n,u)=>K.put('u:'+n,JSON.stringify(u));
  const pub=u=>({nick:u.nick,coins:u.coins,xp:u.xp,own:u.own,eq:u.eq,st:u.st,lang:u.lang,br:Math.max(0,3-(u.bd&&u.bd.d===new Date().toISOString().slice(0,10)?u.bd.n:0)),bc:u.bc||[],sk:skv(u),dq:dqv(u)});
  const can=s=>A&&A.r==='t'&&(A.s==='admin'||A.s===s),adm=A&&A.r==='t'&&A.s==='admin';
@@ -118,6 +124,19 @@ export async function onRequest({request:req,env,params}){
  if(A.r==='s'){
   const u=await gu(A.n);if(!u)return J({err:'Немає акаунта'},401);
   if(path==='me')return J(pub(u));
+  if(path==='santa'){
+   const today=winterDate(),day=winterDay(today),win=today>=WINTER_START&&today<=WINTER_END;
+   const santa=u.santa||{last:'',claimed:[]},claimed=Array.isArray(santa.claimed)?santa.claimed:[],prizes=Array.from({length:32},(_,i)=>{const n=i+1,r=winterPrize(n);return{day:n,...r,claimed:claimed.includes(n)}});
+   if(req.method!=='POST')return J({day:win?day:0,active:win,claimedToday:santa.last===today,prizes,end:WINTER_END});
+   if(!win)return E('Святкова скринька відкриється 30 листопада');
+   if(santa.last===today)return E('Сьогодні подарунок уже забрано — повертайся завтра!');
+   const reward=winterPrize(day);let gain=0;
+   if(reward.coins){gain=coinGain(u,reward.coins);u.coins+=gain}
+   else if(!u.own.includes(reward.item))u.own.push(reward.item);
+   santa.last=today;santa.claimed=Array.from(new Set([...claimed,day]));u.santa=santa;sync(u);await su(u.nick,u);await sl();
+   const prizesNow=prizes.map(x=>({...x,claimed:santa.claimed.includes(x.day)}));
+   return J({ok:1,gain,reward,day,claimedToday:true,prizes:prizesNow,me:pub(u)});
+  }
   if(path==='score'){
    const t=Math.min(+body.t||0,20),c=Math.min(+body.c||0,t);
    const g=body.mode==='blitz'?c*3:body.mode==='game'?c*2:c*2+(t&&c===t?5:0);
