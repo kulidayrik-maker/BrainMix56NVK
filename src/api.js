@@ -89,7 +89,7 @@ export async function onRequest({request:req,env,params}){
  if(path==='lb')return J(lb);
  if(path==='island'){
   const islands=SEED.subjects.map(s=>islandPub(db.islands[s.id])).filter(Boolean);
-  if(A&&A.r==='s'){const u=await gu(A.n);if(!u)return J({err:'Немає акаунта'},401);const today=winterDate();return J({islands,today,claimedSubjects:u.islandDays||{},personalCandies:u.islandCandy||0,nick:u.nick})}
+  if(A&&A.r==='s'){const u=await gu(A.n);if(!u)return J({err:'Немає акаунта'},401);const today=winterDate();return J({islands,today,currentIsland:u.currentIsland||'',claimedSubjects:u.islandDays||{},personalCandies:u.islandCandy||0,nick:u.nick})}
   if(A&&A.r==='t'){const allowedIslands=islands.filter(i=>A.s==='admin'||can(i.subject));return J({islands:allowedIslands,canManageSubjects:allowedIslands.map(i=>i.subject)})}
   return J({err:'Потрібен вхід'},401)}
  if(path==='reg'){
@@ -137,17 +137,28 @@ export async function onRequest({request:req,env,params}){
    if(r.phase!=='end'||!r.me)return E('Гра ще триває');
    u.gc=u.gc||[];if(u.gc.includes(gm[1]))return J({gain:0,me:pub(u)});
    const rk=r.players.findIndex(x=>x.n===u.nick),g=([30,20,10][rk]||5)+r.me.c*2;
-   let house=false;
-   const island=db.islands[r.subject];
-   if(island&&['tree','snowball'].includes(r.mode)&&!(island.houses||[]).some(h=>h.nick===u.nick)){
-    island.houses=island.houses||[];island.houses.push({nick:u.nick,at:winterDate(),gift:'🎁'});house=true;await sv()}
-   u.gc.push(gm[1]);const gain=coinGain(u,g);u.coins+=gain;u.xp+=g;act(u,'live','',r.me.c||0,0);sync(u);await su(u.nick,u);await sl();return J({gain,rank:rk+1,house,me:pub(u)});}
+   let house=false,islandMessage='';
+   if(['tree','snowball'].includes(r.mode)){
+    const target=db.islands[r.subject],current=db.islands[u.currentIsland];
+    if(target&&u.currentIsland===r.subject){
+     target.houses=target.houses||[];
+     if(!target.houses.some(h=>h.nick===u.nick)){target.houses.push({nick:u.nick,at:winterDate(),gift:'🎁'});house=true;await sv()}
+     islandMessage=house?`Будиночок додано на острів «${target.title}»!`:`Твій будиночок уже є на острові «${target.title}».`;
+    }else if(target){islandMessage=`Гра була з предмета «${SEED.subjects.find(s=>s.id===r.subject)?.n||r.subject}», але обрано острів «${current?.title||'не обрано'}». Будиночок цього разу не зараховано.`}
+   }
+   u.gc.push(gm[1]);const gain=coinGain(u,g);u.coins+=gain;u.xp+=g;act(u,'live','',r.me.c||0,0);sync(u);await su(u.nick,u);await sl();return J({gain,rank:rk+1,house,islandMessage,me:pub(u)});}
   return E('?');}
  if(A.r==='s'){
   const u=await gu(A.n);if(!u)return J({err:'Немає акаунта'},401);
   if(path==='me')return J(pub(u));
+  if(path==='island/select'){
+   const subject=String(body.subject||'');if(!SUBJ.includes(subject))return E('Обери предмет острова');
+   if(['de','es'].includes(subject)&&u.lang!==subject)return E('Обери свою іноземну мову спочатку');
+   u.currentIsland=subject;await su(u.nick,u);return J({ok:1,currentIsland:subject});
+  }
   if(path==='island/claim'){
    const subject=String(body.subject||'');if(!SUBJ.includes(subject))return E('Обери предмет острова');
+   if(u.currentIsland!==subject)return E('Спочатку обери цей острів у списку предметів');
    const i=db.islands[subject];if(!i)return E('Острів цього предмета не знайдено');
    const today=winterDate();i.claims=i.claims||{};u.islandDays=u.islandDays||{};
    if((u.islandDay===today&&!Object.keys(u.islandDays).length)||u.islandDays[subject]===today||i.claims[u.nick]===today)return E('Цукерки на цьому острові вже зібрані сьогодні — повертайся завтра!');
