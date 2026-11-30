@@ -1,4 +1,4 @@
-// Live-гра: classic / team / race / heist / robotrun / freeze / king. Одна кімната = один Durable Object.
+// Live-гра: classic / team / race / heist / robotrun / freeze / king / tree. Одна кімната = один Durable Object.
 const POOL=[{t:'g',v:30},{t:'g',v:50},{t:'g',v:75},{t:'g',v:100},{t:'g',v:150},{t:'g',v:200},{t:'bomb'},{t:'steal'},{t:'swap'},{t:'x2'}],
  pk=()=>({...POOL[Math.floor(Math.random()*POOL.length)]}),pick=l=>l[Math.floor(Math.random()*l.length)];
 const sh=a=>[...a].sort(()=>Math.random()-.5),R=o=>new Response(JSON.stringify(o));
@@ -88,7 +88,7 @@ export class Game{
   if(!this.g)this.g=await this.s.storage.get('g');
   let g=this.g;const save=()=>this.s.storage.put('g',this.g);
   if(a==='init'){
-   g=this.g={mode:b.mode,phase:'lobby',qi:-1,per:b.per,dur:b.dur,subject:b.subject,t0:0,end:0,players:{},
+   g=this.g={mode:b.mode,phase:'lobby',qi:-1,per:b.per,dur:b.dur,subject:b.subject,t0:0,end:0,players:{},treeGoal:25,
     qs:b.qs.map(q=>{const o=sh(q.slice(1).map((t,i)=>[t,i===0]));return{q:q[0],a:o.map(x=>x[0]),c:o.findIndex(x=>x[1])}})};
    await save();return R({ok:1});
   }
@@ -151,6 +151,7 @@ export class Game{
      if(rival){knocked=rival[0];rival[1].height=Math.max(0,p.height-1)}
      if(p.height>=8)g.phase='end';
     }
+    if(g.mode==='tree'&&ok){g.treeCount=(g.treeCount||0)+1;if(g.treeCount>=g.treeGoal)g.phase='end'}
     p.ans[g.qi]={k:b.k,ok,pts};if(hs&&ok)p.ch[g.qi]={o:[0,1,2].map(pk),k:-1,r:null};await save()}
    return R({ok:1,knocked});
   }
@@ -184,6 +185,7 @@ export class Game{
    left:robot?robotLeft:(race?(g.phase==='race'?Math.max(0,(g.end-now)/1000):0):(g.phase==='q'?Math.max(0,(g.t0+g.per*1000-now)/1000):0)),
    players:Object.entries(g.players).map(([name,pl])=>({n:name,eq:pl.eq,s:pl.s,c:pl.c,i:pl.i,t:pl.t,d:!!pl.ans[g.qi],k:!!(pl.ch&&pl.ch[g.qi]&&pl.ch[g.qi].k>=0),o:res&&!!(pl.ans[g.qi]&&pl.ans[g.qi].ok),ice:pl.ice||0,height:pl.height||0,x:pl.x,y:pl.y,dx:pl.dir&&pl.dir.x||0,dy:pl.dir&&pl.dir.y||0,alive:pl.alive!==false,moving:!!(robot&&['run','warning'].includes(g.phase)&&pl.alive!==false&&now<pl.dirUntil&&Math.hypot(pl.dir.x,pl.dir.y)>.05),correct:pl.correct||0,wrong:pl.wrong||0,charge:0,last:pl.lastRobotAns&&pl.lastRobotAns.at,stun:false})).sort((x,y)=>(Number(y.alive)-Number(x.alive))||y.s-x.s),
    tm:g.mode==='team'?[0,1].map(t=>P.filter(x=>x.t===t).reduce((a,x)=>a+x.s,0)):undefined,
+   tree:g.mode==='tree'?{decorations:g.treeCount||0,goal:g.treeGoal||25}:undefined,
    q:cq?{q:cq.q,a:cq.a,c:robot?undefined:res?cq.c:undefined,cnt:res?cq.a.map((_,i)=>P.filter(x=>x.ans[g.qi]&&x.ans[g.qi].k===i).length):undefined,i:robot?p.ri:undefined}:null,
    robot:robot?{progress:g.progress||0,goal:ROBOT_GOAL,wave:g.wave||0,runLeft:g.phase==='run'?Math.max(0,(g.runEnd-now)/1000):0,timeLeft:g.phase==='warning'?Math.max(0,(g.warningEnd-now)/1000):0,electricLeft:g.phase==='electric'?Math.max(0,(g.electricEnd-now)/1000):0,safeTiles:g.safeTiles||[],totalLeft:g.totalEnd?Math.max(0,(g.totalEnd-now)/1000):0,aliveCount:robotAlive(g).length,deadCount:Object.values(g.players).filter(pl=>pl.alive===false).length,lastEliminated:g.lastEliminated||0,reason:g.reason||''}:undefined,
    me:p?{cs:p.ch&&p.ch[g.qi]?(p.ch[g.qi].k<0?'open':'done'):'',cr:p.ch&&p.ch[g.qi]?p.ch[g.qi].r:null,ev:(p.ev||[]).filter(x=>x.q===g.qi).map(x=>x.t),s:p.s,st:p.st,c:p.c,i:robot?p.ri:p.i,pu:p.pu,hid:p.hid,t:p.t,ans:robot?p.lastRobotAns:p.ans[g.qi],ice:p.ice||0,height:p.height||0,charge:0,correct:p.correct||0,wrong:p.wrong||0,x:p.x,y:p.y,alive:p.alive!==false,gh:p.gh||0,rv:p.revived||0,need:GHOST_NEED}:null});
