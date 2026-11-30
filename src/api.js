@@ -17,7 +17,7 @@ async function mk(env,p){const b=btoa(unescape(encodeURIComponent(JSON.stringify
 async function ck(env,req){const [b,s]=(req.headers.get('authorization')||'').slice(7).split('.');if(!s||s!==await sig(env,b))return null;try{const p=JSON.parse(decodeURIComponent(escape(atob(b))));return p.e>Date.now()?p:null}catch{return null}}
 
 const LGS=['de','es'];
-const GOLD_DRAGON={id:'p8',s:'pet',e:'🐉',n:'Золотий дракон',p:1000,v:17};
+const GOLD_DRAGON={id:'p8',s:'pet',e:'🐉',n:'Золотий дракон',p:1000,v:18};
 const coinGain=(u,n)=>Math.round(n*(u.eq&&u.eq.pet==='p8'?2:1));
 // ===== v14: серії днів, завдання дня, статистика для звітів =====
 const td=()=>new Date().toISOString().slice(0,10),yd=()=>new Date(Date.now()-864e5).toISOString().slice(0,10);
@@ -56,6 +56,11 @@ export async function onRequest({request:req,env,params}){
  const sv=()=>K.put('db',JSON.stringify(db)),sl=()=>K.put('lb',JSON.stringify(lb));
  if(dbr&&(db.sv||0)<16){for(const it of SEED.shop)if(it.v>(db.sv||0)&&!db.shop.some(x=>x.id===it.id))db.shop.push(it);db.sv=16;await sv()}
  if((db.sv||0)<17){if(!db.shop.some(x=>x.id===GOLD_DRAGON.id))db.shop.push(GOLD_DRAGON);db.sv=17;await sv()}
+ if((db.sv||0)<18){
+  const old=db.shop.findIndex(x=>/крол|rabbit/i.test(String(x.n||''))),gold=db.shop.findIndex(x=>x.id===GOLD_DRAGON.id);
+  if(gold>=0)db.shop[gold]=GOLD_DRAGON;else if(old>=0)db.shop[old]=GOLD_DRAGON;else db.shop.push(GOLD_DRAGON);
+  db.shop=db.shop.filter(x=>x.id===GOLD_DRAGON.id||!/крол|rabbit/i.test(String(x.n||''))).filter((x,i)=>i===db.shop.findIndex(y=>y.id===x.id));db.sv=18;await sv()
+ }
  const gu=async n=>{const u=JSON.parse(await K.get('u:'+n)||'null');if(u&&(typeof u.eq!=='object'||!u.eq))u.eq={};return u},su=(n,u)=>K.put('u:'+n,JSON.stringify(u));
  const pub=u=>({nick:u.nick,coins:u.coins,xp:u.xp,own:u.own,eq:u.eq,st:u.st,lang:u.lang,br:Math.max(0,3-(u.bd&&u.bd.d===new Date().toISOString().slice(0,10)?u.bd.n:0)),bc:u.bc||[],sk:skv(u),dq:dqv(u)});
  const can=s=>A&&A.r==='t'&&(A.s==='admin'||A.s===s),adm=A&&A.r==='t'&&A.s==='admin';
