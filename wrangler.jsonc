@@ -1,5 +1,5 @@
 {
-  "name": "brainmix56",
+  "name": "brainmix56nvk",
   "main": "src/worker.js",
   "compatibility_date": "2025-01-01",
   "assets": {
@@ -9,5 +9,5 @@
   },
   "durable_objects": { "bindings": [{ "name": "GAME", "class_name": "Game" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Game"] }],
-  "kv_namespaces": [{ "binding": "BM" }]
+  "kv_namespaces": [{ "binding": "BM", "id": "70b3945371b94ed692a5f92ca30c879e" }]
 }
