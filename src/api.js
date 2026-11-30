@@ -5,7 +5,9 @@ const TP={
  'NVK56VCHITEL385':'admin',
  'NVK56VCHITEL-MAT-714':'math','NVK56VCHITEL-DEU-258':'de','NVK56VCHITEL-ESP-639':'es',
  'NVK56VCHITEL-IST-472':'hist','NVK56VCHITEL-ZBD-815':'zbd','NVK56VCHITEL-PRY-396':'nat',
- 'NVK56VCHITEL-LIT-527':'lit','NVK56VCHITEL-INF-683':'inf','NVK56VCHITEL-ZAR-941':'zar','NVK56VCHITEL-ART-274':'art','NVK56VCHITEL-ENG-352':'en'};
+ 'NVK56VCHITEL-LIT-527':'lit', // Українська література
+ 'NVK56VCHITEL-ENG-352':'en', // Англійська мова
+ 'NVK56VCHITEL-INF-683':'inf','NVK56VCHITEL-ZAR-941':'zar','NVK56VCHITEL-ART-274':'art'};
 const J=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'content-type':'application/json'}});
 const E=s=>J({err:s},400),enc=new TextEncoder();
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
@@ -14,7 +16,7 @@ const sha=async t=>b64(await crypto.subtle.digest('SHA-256',enc.encode(t)));
 async function mk(env,p){const b=btoa(unescape(encodeURIComponent(JSON.stringify({...p,e:Date.now()+6048e5}))));return b+'.'+await sig(env,b)}
 async function ck(env,req){const [b,s]=(req.headers.get('authorization')||'').slice(7).split('.');if(!s||s!==await sig(env,b))return null;try{const p=JSON.parse(decodeURIComponent(escape(atob(b))));return p.e>Date.now()?p:null}catch{return null}}
 
-const LGS=['de','es','en'];
+const LGS=['de','es'];
 // ===== v14: серії днів, завдання дня, статистика для звітів =====
 const td=()=>new Date().toISOString().slice(0,10),yd=()=>new Date(Date.now()-864e5).toISOString().slice(0,10);
 const SUBJ=SEED.subjects.map(s=>s.id),BON={3:5,7:15,14:30,30:60};
@@ -85,7 +87,7 @@ export async function onRequest({request:req,env,params}){
     const L=(db.q[body.subject]||[]).flat();if(!L.length)return E('У предмета немає питань');
     qs=L.sort(()=>Math.random()-.5).slice(0,Math.min(+body.n||10,30))}
    const code=String(100000+Math.floor(Math.random()*900000));
-   await gd(code,'init',{qs,per:Math.min(Math.max(+body.per||20,5),60),subject:body.subject,mode:['team','race','heist','robotrun'].includes(body.mode)?body.mode:'classic',dur:Math.min(Math.max(+body.mins||5,1),30)*60});
+   await gd(code,'init',{qs,per:Math.min(Math.max(+body.per||20,5),60),subject:body.subject,mode:['team','race','heist','robotrun','freeze','king'].includes(body.mode)?body.mode:'classic',dur:Math.min(Math.max(+body.mins||5,1),30)*60});
    return J({code});}
   const a=gm[2]||'state';
   if(['start','next','end'].includes(a)){if(A.r!=='t')return J({err:'Тільки вчитель'},403);return RR(a,{s:A.s})}
