@@ -1,4 +1,4 @@
-/* BrainMix Robot Run — original 2D live arena and running character renderer. */
+/* Mindo Robot Run — original 2D live arena and running character renderer. */
 (()=>{
  const style=document.createElement('style');
  style.textContent=`

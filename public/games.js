@@ -1,4 +1,4 @@
-/* BrainMix — 10 міні-ігор */
+/* Mindo — 10 міні-ігор */
 document.head.insertAdjacentHTML('beforeend',`<style>
 .mg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.mc{min-height:92px;border-radius:14px;background:linear-gradient(135deg,#8b6cff,#4f8cff);display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;font-size:12px;font-weight:700;cursor:pointer;transition:.2s}.mc:before{content:'?';font-size:32px}.mc span{display:none}.mc.up{background:#1e2a4a}.mc.up:before{display:none}.mc.up span{display:block}.mc.hit{background:#39db8a40;outline:2px solid var(--g)}
 .sky{position:relative;height:340px;overflow:hidden;border-radius:16px;background:linear-gradient(#0b1b3a,#1e4a8a)}.bl{position:absolute;bottom:-80px;width:23%;min-height:64px;padding:8px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:800;cursor:pointer;color:#fff;animation:rise linear forwards;box-shadow:inset -6px -8px 14px #0004}@keyframes rise{to{transform:translateY(-450px)}}

@@ -1,4 +1,4 @@
-/* BrainMix SOUND + FX — звуки, музика й ефекти (все синтезується в браузері, без файлів) */
+/* Mindo SOUND + FX — звуки, музика й ефекти (все синтезується в браузері, без файлів) */
 document.head.insertAdjacentHTML('beforeend',`<style>
 .shk{animation:shk .45s}@keyframes shk{20%{transform:translateX(-12px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(5px)}}
 .hot{color:#ff647a!important;border-color:#ff647a!important;animation:hot .5s infinite alternate}@keyframes hot{to{transform:scale(1.18)}}

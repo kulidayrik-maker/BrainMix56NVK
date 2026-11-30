@@ -1,4 +1,4 @@
-/* BrainMix FX — візуальні ефекти: зорі, 3D-картки, рівні, «круто» усіма мовами */
+/* Mindo FX — візуальні ефекти: зорі, 3D-картки, рівні, «круто» усіма мовами */
 document.head.insertAdjacentHTML('beforeend',`<style>
 #v>*{animation:rin .5s cubic-bezier(.2,.8,.2,1) both}#v>*:nth-child(2){animation-delay:.06s}#v>*:nth-child(3){animation-delay:.12s}@keyframes rin{from{opacity:0;transform:translateY(16px) scale(.98)}}
 .tile,.it,.mode{transform-style:preserve-3d;will-change:transform}
