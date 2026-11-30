@@ -55,11 +55,21 @@ export async function onRequest({request:req,env,params}){
  const A=await ck(env,req),K=env.BM;
  if(!K)return E('KV namespace BM не підключено');
  const dbr=await K.get('db'),db=JSON.parse(dbr||'null')||{q:SEED.q,olymp:[],shop:SEED.shop};
- if(!Object.hasOwn(db,'island'))db.island=null;
+ let islandsChanged=false;
+ if(!db.islands||typeof db.islands!=='object'||Array.isArray(db.islands)){db.islands={};islandsChanged=true}
+ if(db.island){
+  const old=db.island;
+  if(old.subject&&SUBJ.includes(old.subject)&&!db.islands[old.subject])db.islands[old.subject]=old;
+  db.island=null;islandsChanged=true;
+ }
+ for(const s of SEED.subjects)if(!db.islands[s.id]){
+  db.islands[s.id]={id:'is'+s.id,title:`5-А ${s.n}`,subject:s.id,created:Date.now(),candies:0,multiplier:1,bonus:0,lights:false,houses:[],claims:{},upgrades:[]};islandsChanged=true
+ }else if(db.islands[s.id].title!==`5-А ${s.n}`){db.islands[s.id].title=`5-А ${s.n}`;islandsChanged=true}
  if(!db.q.en)db.q.en=SEED.q.en;
  if(!db.shop||!db.shop[0]||!db.shop[0].s)db.shop=SEED.shop;
  const lb=JSON.parse(await K.get('lb')||'{}');
  const sv=()=>K.put('db',JSON.stringify(db)),sl=()=>K.put('lb',JSON.stringify(lb));
+ if(islandsChanged)await sv();
  if(dbr&&(db.sv||0)<16){for(const it of SEED.shop)if(it.v>(db.sv||0)&&!db.shop.some(x=>x.id===it.id))db.shop.push(it);db.sv=16;await sv()}
  if((db.sv||0)<17){if(!db.shop.some(x=>x.id===GOLD_DRAGON.id))db.shop.push(GOLD_DRAGON);db.sv=17;await sv()}
  if((db.sv||0)<18){
@@ -78,8 +88,9 @@ export async function onRequest({request:req,env,params}){
  if(path==='data')return J({subjects:SEED.subjects,q:db.q,shop:db.shop,olymp:db.olymp,boss:db.boss||null});
  if(path==='lb')return J(lb);
  if(path==='island'){
-  if(A&&A.r==='s'){const u=await gu(A.n);if(!u)return J({err:'Немає акаунта'},401);const today=winterDate();return J({island:islandPub(db.island),today,claimedToday:u.islandDay===today,personalCandies:u.islandCandy||0,nick:u.nick})}
-  if(A&&A.r==='t')return J({island:islandPub(db.island),canManage:!db.island?A.s==='admin'||!!can(A.s):can(db.island.subject)});
+  const islands=SEED.subjects.map(s=>islandPub(db.islands[s.id])).filter(Boolean);
+  if(A&&A.r==='s'){const u=await gu(A.n);if(!u)return J({err:'Немає акаунта'},401);const today=winterDate();return J({islands,today,claimedSubjects:u.islandDays||{},personalCandies:u.islandCandy||0,nick:u.nick})}
+  if(A&&A.r==='t'){const allowedIslands=islands.filter(i=>A.s==='admin'||can(i.subject));return J({islands:allowedIslands,canManageSubjects:allowedIslands.map(i=>i.subject)})}
   return J({err:'Потрібен вхід'},401)}
  if(path==='reg'){
   if(nick.length<2||String(body.pass||'').length<4)return E('Нік ≥2, пароль ≥4 символи');
@@ -127,19 +138,21 @@ export async function onRequest({request:req,env,params}){
    u.gc=u.gc||[];if(u.gc.includes(gm[1]))return J({gain:0,me:pub(u)});
    const rk=r.players.findIndex(x=>x.n===u.nick),g=([30,20,10][rk]||5)+r.me.c*2;
    let house=false;
-   if(db.island&&db.island.subject===r.subject&&['tree','snowball'].includes(r.mode)&&!(db.island.houses||[]).some(h=>h.nick===u.nick)){
-    db.island.houses=db.island.houses||[];db.island.houses.push({nick:u.nick,at:winterDate(),gift:'🎁'});house=true;await sv()}
+   const island=db.islands[r.subject];
+   if(island&&['tree','snowball'].includes(r.mode)&&!(island.houses||[]).some(h=>h.nick===u.nick)){
+    island.houses=island.houses||[];island.houses.push({nick:u.nick,at:winterDate(),gift:'🎁'});house=true;await sv()}
    u.gc.push(gm[1]);const gain=coinGain(u,g);u.coins+=gain;u.xp+=g;act(u,'live','',r.me.c||0,0);sync(u);await su(u.nick,u);await sl();return J({gain,rank:rk+1,house,me:pub(u)});}
   return E('?');}
  if(A.r==='s'){
   const u=await gu(A.n);if(!u)return J({err:'Немає акаунта'},401);
   if(path==='me')return J(pub(u));
   if(path==='island/claim'){
-   const i=db.island;if(!i)return E('Вчитель ще не створив острів');
-   const today=winterDate();i.claims=i.claims||{};
-   if(u.islandDay===today||i.claims[u.nick]===today)return E('Цукерки на сьогодні вже зібрані — повертайся завтра!');
+   const subject=String(body.subject||'');if(!SUBJ.includes(subject))return E('Обери предмет острова');
+   const i=db.islands[subject];if(!i)return E('Острів цього предмета не знайдено');
+   const today=winterDate();i.claims=i.claims||{};u.islandDays=u.islandDays||{};
+   if((u.islandDay===today&&!Object.keys(u.islandDays).length)||u.islandDays[subject]===today||i.claims[u.nick]===today)return E('Цукерки на цьому острові вже зібрані сьогодні — повертайся завтра!');
    const amount=(5+(i.bonus||0))*(i.multiplier||1);i.candies=(i.candies||0)+amount;i.claims[u.nick]=today;
-   u.islandDay=today;u.islandCandy=(u.islandCandy||0)+amount;await sv();await su(u.nick,u);
+   u.islandDay=today;u.islandDays[subject]=today;u.islandCandy=(u.islandCandy||0)+amount;await sv();await su(u.nick,u);
    return J({gain:amount,island:islandPub(i),claimedToday:true,personalCandies:u.islandCandy});
   }
   if(path==='santa'){
@@ -214,13 +227,11 @@ export async function onRequest({request:req,env,params}){
  if(path==='island-create'){
   const subject=String(body.subject||''),title=String(body.title||'Новорічний острів').trim().slice(0,50);
   if(!can(subject))return J({err:'Це не твій предмет'},403);
-  if(db.island&&db.island.subject!==subject)return E('Острів для іншого предмета вже створено');
-  if(db.island){db.island.title=title||'Новорічний острів';await sv();return J({ok:1,island:islandPub(db.island)})}
-  db.island={id:'is'+Date.now(),title:title||'Новорічний острів',subject,created:Date.now(),candies:0,multiplier:1,bonus:0,lights:false,houses:[],claims:{},upgrades:[]};
-  await sv();return J({ok:1,island:islandPub(db.island)});
+  const i=db.islands[subject];if(!i)return E('Острів цього предмета не знайдено');
+  const s=SEED.subjects.find(x=>x.id===subject);i.title=title||`5-А ${s?.n||subject}`;await sv();return J({ok:1,island:islandPub(i)});
  }
  if(path==='island-upgrade'){
-  const i=db.island;if(!i)return E('Спочатку створи острів');
+  const subject=String(body.subject||''),i=db.islands[subject];if(!i)return E('Острів цього предмета не знайдено');
   if(!can(i.subject))return J({err:'Керувати островом може вчитель його предмета'},403);
   const offers={double:{cost:200,apply:()=>{i.multiplier=2}},bonus:{cost:120,apply:()=>{i.bonus=(i.bonus||0)+3}},lights:{cost:80,apply:()=>{i.lights=true}}},u=offers[body.upgrade];
   if(!Object.hasOwn(offers,body.upgrade))return E('Немає такого покращення');i.upgrades=i.upgrades||[];
