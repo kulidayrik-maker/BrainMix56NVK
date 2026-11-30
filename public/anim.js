@@ -4,6 +4,8 @@
 document.head.insertAdjacentHTML('beforeend',`<style>
 svg [class*=av]{transform-box:fill-box}
 .avp{transform-origin:50% 100%;animation:avhop 1.7s ease-in-out infinite}
+.avgold{filter:drop-shadow(0 0 3px #ffe05a) drop-shadow(0 0 8px #ffae00);animation:avgoldglow 1.8s ease-in-out infinite alternate}
+@keyframes avgoldglow{from{filter:drop-shadow(0 0 2px #fff3a0) drop-shadow(0 0 5px #ffb300)}to{filter:drop-shadow(0 0 6px #fff6b0) drop-shadow(0 0 15px #ff9d00)}}
 @keyframes avhop{0%,100%{transform:translateY(0) scaleY(1)}40%{transform:translateY(-4px) scaleY(1.04)}55%{transform:translateY(0) scaleY(.95)}}
 .avt{transform-origin:0% 100%;animation:avwag .8s ease-in-out infinite alternate}.avtf{animation-duration:.28s}
 @keyframes avwag{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
@@ -156,7 +158,7 @@ ${EYES(-7,3,-28,1.7,2.4)}<circle cx="-8" cy="-21.5" r=".8" fill="#e8587a"/><circ
   p6:`<g class="avp"><ellipse cx="0" cy="-14" rx="12" ry="14" fill="#2b2f4a"/><ellipse cx="0" cy="-12" rx="7.5" ry="10" fill="#fff"/><path class="avs" d="M-11 -21Q-21 -13 -14 -5Z" fill="#232640"/><path class="avs avs2" d="M11 -21Q21 -13 14 -5Z" fill="#232640"/><circle cx="0" cy="-30" r="10" fill="#2b2f4a"/><ellipse cx="0" cy="-28" rx="6.5" ry="6" fill="#fff"/><g class="avb"><circle cx="-3.5" cy="-31" r="1.7" fill="#111"/><circle cx="3.5" cy="-31" r="1.7" fill="#111"/></g><path d="M-3 -27H3L0 -23Z" fill="#ffa62b"/><path d="M-9 -1Q-5 -5 -1 -1M1 -1Q5 -5 9 -1" stroke="#ffa62b" stroke-width="3" fill="none" stroke-linecap="round"/></g>`,
   p7:`<g class="avp"><path class="avt avtf" d="M13 -14Q22 -17 20 -26" stroke="#7d89ad" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="-14" y="-22" width="28" height="18" rx="6" fill="#9aa6c4"/><rect x="-10" y="-8" width="20" height="3" rx="1.5" fill="#6c7898"/><rect x="-13" y="-4" width="7" height="4" rx="2" fill="#7d89ad"/><rect x="6" y="-4" width="7" height="4" rx="2" fill="#7d89ad"/><rect x="-10" y="-40" width="20" height="16" rx="5" fill="#b4bfdc"/><path class="ave" d="M-10 -36L-15 -30L-10 -29Z" fill="#7d89ad"/><path class="ave" d="M10 -36L15 -30L10 -29Z" fill="#7d89ad"/><g class="avb"><rect x="-7" y="-36" width="5" height="4.5" rx="1.5" fill="#35f0ff"/><rect x="2" y="-36" width="5" height="4.5" rx="1.5" fill="#35f0ff"/></g><rect x="-5" y="-29" width="10" height="3" rx="1.5" fill="#5a6585"/><path d="M0 -40V-46" stroke="#7d89ad" stroke-width="2"/><circle class="avtw" cx="0" cy="-47" r="2.6" fill="#ff647a"/></g>`
  });
- PETS.p8=PETS.p5.replaceAll('#3fbf6a','#f4b323').replaceAll('#1d7f43','#b87900').replaceAll('#2fa75a','#e9a400').replaceAll('#c6f5a8','#fff0a6').replace('</g>','<path class="avtw" d="M-8 -43L-5 -50L-1 -43L5 -47L4 -40Z" fill="#ffd84a"/><path class="avtw" d="M-18 -35l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="#fff3a0"/></g>');
+ PETS.p8=PETS.p5.replaceAll('#3fbf6a','#f4b323').replaceAll('#1d7f43','#b87900').replaceAll('#2fa75a','#e9a400').replaceAll('#c6f5a8','#fff0a6').replace(/<\/g>$/,'<path class="avtw" d="M-8 -43L-5 -50L-1 -43L5 -47L4 -40Z" fill="#ffd84a"/><path class="avtw" d="M-18 -35l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="#fff3a0"/></g>');
  Object.assign(BGFX,{
   b6:sp(16,k=>`<circle class="avfa" cx="${(k*37+9)%96+2}" cy="-6" r="${k%3?1.3:2.1}" fill="#fff" style="animation-duration:${(3.5+k%5*.8).toFixed(1)}s;animation-delay:-${(k*.55).toFixed(2)}s"/>`),
   b7:`<g class="avrb" fill="none" stroke-width="5" opacity=".75"><path d="M6 108Q50 8 94 108" stroke="#ff647a"/><path d="M13 108Q50 22 87 108" stroke="#ffb84d"/><path d="M20 108Q50 36 80 108" stroke="#ffe066"/><path d="M27 108Q50 50 73 108" stroke="#39db8a"/><path d="M34 108Q50 64 66 108" stroke="#35c9ff"/></g><ellipse class="avdr" cx="22" cy="104" rx="16" ry="6" fill="#fff" opacity=".7"/><ellipse class="avdr" cx="80" cy="100" rx="14" ry="5" fill="#fff" opacity=".6" style="animation-delay:-4s"/>`
@@ -197,7 +199,7 @@ ${EYES(-7,3,-28,1.7,2.4)}<circle cx="-8" cy="-21.5" r=".8" fill="#e8587a"/><circ
    fr=`<path d="M26 47Q27 22 50 22Q73 22 74 47Q66 33 50 33Q34 33 26 47Z" fill="${hc}"/>`,
    H=[fr,`<path d="M26 47L23 26L36 33L42 17L50 31L58 17L64 33L77 26L74 47Q66 33 50 33Q34 33 26 47Z" fill="${hc}"/>`,
     fr,`<g fill="${hc}"><circle cx="29" cy="40" r="10"/><circle cx="40" cy="28" r="11"/><circle cx="54" cy="26" r="11"/><circle cx="68" cy="34" r="10"/><circle cx="73" cy="47" r="7"/></g>`,fr+`<circle cx="50" cy="16" r="9" fill="${hc}"/>`,''][hs],
-   pet=q.pet?(PETS[q.pet]?`<g transform="translate(78 110) scale(.74)">${PETS[q.pet]}</g>`:emo(q.pet,78,108,32,'avp')):'',
+   pet=q.pet?(PETS[q.pet]?`<g class="${q.pet==='p8'?'avgold':''}" transform="translate(78 110) scale(.74)">${PETS[q.pet]}</g>`:emo(q.pet,78,108,32,'avp')):'',
    gar=q.outfit?(GAR[q.outfit]||garD(sc)+`<g class="avpl"><text x="50" y="111" font-size="26" text-anchor="middle">${(g(q.outfit)||{}).e||''}</text></g>`):garD(SH[0]),
    face=q.face?(FACE[q.face]||emo(q.face,50,60,32,'avpl')):'',
    hat=q.hat?(HATS[q.hat]?`<g class="avhat">${HATS[q.hat]}</g>`:emo(q.hat,50,31,36,'avhat'))+(q.hat==='h5'?SPARK:''):'';
