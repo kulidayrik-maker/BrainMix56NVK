@@ -12,6 +12,7 @@ const ROBOT_ROWS = 8;
 const ROBOT_RUN_MS = 9000;
 const ROBOT_WARNING_MS = 15000;
 const ROBOT_SHOCK_MS = 2200;
+const LIVE_MODES=['classic','team','race','heist','robotrun','freeze','king','tree','snowball'];
 
 function robotAlive(g){return Object.values(g.players||{}).filter(p=>p.alive!==false)}
 function startRobotQA(g){
@@ -88,7 +89,7 @@ export class Game{
   if(!this.g)this.g=await this.s.storage.get('g');
   let g=this.g;const save=()=>this.s.storage.put('g',this.g);
   if(a==='init'){
-   g=this.g={mode:b.mode,phase:'lobby',qi:-1,per:b.per,dur:b.dur,subject:b.subject,t0:0,end:0,players:{},treeGoal:25,
+   g=this.g={mode:b.mode||'classic',phase:'vote',voteModes:LIVE_MODES,votingClosed:false,voteTie:[],qi:-1,per:b.per,dur:b.dur,subject:b.subject,t0:0,end:0,players:{},treeGoal:25,
     qs:b.qs.map(q=>{const o=sh(q.slice(1).map((t,i)=>[t,i===0]));return{q:q[0],a:o.map(x=>x[0]),c:o.findIndex(x=>x[1])}})};
    await save();return R({ok:1});
   }
@@ -97,9 +98,22 @@ export class Game{
   // автоматичні переходи: питання закінчується за таймером або коли відповіли всі; гонка — коли вийшов час або всі фінішували
   if(g.phase==='q'&&(now>=g.t0+g.per*1000||(P.length&&P.every(p=>p.ans[g.qi]))))g.phase='result';
   if(g.phase==='race'&&(now>=g.end||(P.length&&P.every(p=>p.i>=n))))g.phase='end';
-  if(['start','next','end'].includes(a)){
+  if(['start','next','end','vote-close'].includes(a)){
    if(!(b.s==='admin'||b.s===g.subject))return R({err:'Це не твоя гра'});
+   if(a==='vote-close'){
+    if(g.phase!=='vote')return R({err:'Голосування вже завершено'});
+    if(!P.length)return R({err:'Дочекайся, поки приєднається хоча б один учень'});
+    const counts=Object.fromEntries((g.voteModes||LIVE_MODES).map(id=>[id,0]));
+    for(const pl of P)if(Object.hasOwn(counts,pl.vote))counts[pl.vote]++;
+    const missing=P.filter(pl=>!pl.vote).length;if(missing)return R({err:`Ще ${missing} учн${missing===1?'ень не проголосував':'і не проголосували'}`});
+    const high=Math.max(...Object.values(counts)),tied=Object.keys(counts).filter(id=>counts[id]===high);
+    if(b.mode){if(!tied.includes(b.mode))return R({err:'Обери один із режимів, що набрали найбільше голосів'});}
+    else if(tied.length>1){g.voteTie=tied;await save();return R({tie:true,tiedModes:tied,counts})}
+    const winner=b.mode||tied[0];g.mode=winner;g.phase='lobby';g.voteWinner=winner;g.voteTie=[];g.votingClosed=true;await save();return R({ok:1,mode:winner,counts});
+   }
+   if(a==='start'&&g.phase!=='lobby')return R({err:g.phase==='vote'?'Спочатку проголосуйте за режим гри':'Гру вже не можна почати'});
    if(a==='start'&&g.phase==='lobby'){
+    if(g.voteModes&&!g.votingClosed)return R({err:'Спочатку заверши голосування за режим'});
     if(robot){if(!P.length)return R({err:'Спочатку дочекайся хоча б одного учня'});startRobotQA(g);}
     else if(race){g.phase='race';g.end=now+g.dur*1000}
     else{g.qi=0;g.phase='q'}g.t0=now;
@@ -111,11 +125,19 @@ export class Game{
   const p=g.players[b.nick];
   if(a==='join'){
    if(g.phase==='end')return R({err:'Гру завершено'});
+   if(!p&&!['vote','lobby'].includes(g.phase))return R({err:'Гра вже почалася — приєднання закрито'});
+   if(!p&&g.votingClosed)return R({err:'Голосування завершено — приєднання закрито'});
    if(robot&&g.phase!=='lobby'&&!p)return R({err:'Гра вже почалася — приєднання закрито'});
    if(robot&&Object.keys(g.players).length>=40&&!p)return R({err:'У Robot Run можна до 40 гравців'});
-   if(!p)g.players[b.nick]={s:0,st:0,c:0,ans:{},i:0,pu:0,hid:[],t:P.length%2,ch:{},ev:[],eq:{},ice:0,height:0,
+   if(!p)g.players[b.nick]={s:0,st:0,c:0,ans:{},i:0,pu:0,hid:[],t:P.length%2,ch:{},ev:[],eq:{},vote:null,ice:0,height:0,
     ri:0,correct:0,wrong:0,charge:0,snowballs:0,snowHits:0,snowSplats:0,snowThrown:-1,x:rand(7,93),y:rand(7,93),alive:true,dir:{x:0,y:0},lastMove:now,dirUntil:0,lastRobotAns:null};
    g.players[b.nick].eq=b.eq||g.players[b.nick].eq||{};await save();return R({ok:1});
+  }
+  if(a==='vote'){
+   if(g.phase!=='vote')return R({err:'Голосування вже завершено'});
+   if(!p)return R({err:'Спочатку приєднайся до гри'});
+   if(!(g.voteModes||LIVE_MODES).includes(b.mode))return R({err:'Обери режим зі списку'});
+   p.vote=b.mode;await save();return R({ok:1,mode:p.vote});
   }
   if(robot&&changed)await save();
   if(a==='answer'){
@@ -190,7 +212,10 @@ export class Game{
   const cq=robot?((g.phase==='qa'||(p&&p.alive===false&&['run','warning'].includes(g.phase)))&&p?g.qs[p.ri%n]:null):(race?(p&&p.i<n?g.qs[p.i]:null):g.qs[g.qi]);
   const res=g.phase==='result';
   const robotLeft=robot?(g.phase==='run'?Math.max(0,(g.runEnd-now)/1000):g.phase==='warning'?Math.max(0,(g.warningEnd-now)/1000):g.phase==='electric'?Math.max(0,(g.electricEnd-now)/1000):0):0;
+  const voteModes=g.voteModes||[],voteCounts=Object.fromEntries(voteModes.map(id=>[id,0])),voteNames=Object.fromEntries(voteModes.map(id=>[id,[]]));
+  for(const [name,pl] of Object.entries(g.players))if(Object.hasOwn(voteCounts,pl.vote)){voteCounts[pl.vote]++;voteNames[pl.vote].push(name)}
   return R({mode:g.mode,phase:g.phase,qi:g.qi,n,per:robot?(g.phase==='warning'?15:g.phase==='run'?ROBOT_RUN_MS/1000:g.phase==='electric'?ROBOT_SHOCK_MS/1000:1):(race?g.dur:g.per),
+   votes:voteModes.length?{modes:voteModes,counts:voteCounts,names:voteNames,voted:P.filter(pl=>pl.vote).length,total:P.length,myVote:p&&p.vote||'',tiedModes:g.voteTie||[],closed:!!g.votingClosed}:undefined,
    left:robot?robotLeft:(race?(g.phase==='race'?Math.max(0,(g.end-now)/1000):0):(g.phase==='q'?Math.max(0,(g.t0+g.per*1000-now)/1000):0)),
    players:Object.entries(g.players).map(([name,pl])=>({n:name,eq:pl.eq,s:pl.s,c:pl.c,i:pl.i,t:pl.t,d:!!pl.ans[g.qi],k:!!(pl.ch&&pl.ch[g.qi]&&pl.ch[g.qi].k>=0),o:res&&!!(pl.ans[g.qi]&&pl.ans[g.qi].ok),ice:pl.ice||0,height:pl.height||0,snowballs:pl.snowballs||0,snowHits:pl.snowHits||0,snowSplats:pl.snowSplats||0,snowThrown:pl.snowThrown===g.qi,snowLastBy:pl.snowLastBy||'',x:pl.x,y:pl.y,dx:pl.dir&&pl.dir.x||0,dy:pl.dir&&pl.dir.y||0,alive:pl.alive!==false,moving:!!(robot&&['run','warning'].includes(g.phase)&&pl.alive!==false&&now<pl.dirUntil&&Math.hypot(pl.dir.x,pl.dir.y)>.05),correct:pl.correct||0,wrong:pl.wrong||0,charge:0,last:pl.lastRobotAns&&pl.lastRobotAns.at,stun:false})).sort((x,y)=>(Number(y.alive)-Number(x.alive))||y.s-x.s),
    tm:g.mode==='team'?[0,1].map(t=>P.filter(x=>x.t===t).reduce((a,x)=>a+x.s,0)):undefined,

@@ -11,7 +11,7 @@ const TP={
 const J=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'content-type':'application/json'}});
 const E=s=>J({err:s},400),enc=new TextEncoder();
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
-async function sig(env,t){const k=await crypto.subtle.importKey('raw',enc.encode(env.SECRET||'change-me-in-settings'),{name:'HMAC',hash:'SHA-256'},false,['sign']);return b64(await crypto.subtle.sign('HMAC',k,enc.encode(t)))}
+async function sig(env,t){if(typeof env.SECRET!=='string'||env.SECRET.length<32)throw new Error('Worker secret SECRET is missing or too short');const k=await crypto.subtle.importKey('raw',enc.encode(env.SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']);return b64(await crypto.subtle.sign('HMAC',k,enc.encode(t)))}
 const sha=async t=>b64(await crypto.subtle.digest('SHA-256',enc.encode(t)));
 async function mk(env,p){const b=btoa(unescape(encodeURIComponent(JSON.stringify({...p,e:Date.now()+6048e5}))));return b+'.'+await sig(env,b)}
 async function ck(env,req){const [b,s]=(req.headers.get('authorization')||'').slice(7).split('.');if(!s||s!==await sig(env,b))return null;try{const p=JSON.parse(decodeURIComponent(escape(atob(b))));return p.e>Date.now()?p:null}catch{return null}}
@@ -20,12 +20,14 @@ const LGS=['de','es'];
 const GOLD_DRAGON={id:'p8',s:'pet',e:'🐉',n:'Золотий дракон',p:1000,v:18};
 const SANTA_SHOP=[{id:'f6',s:'face',e:'🧔🏻',n:'Борода Діда Мороза',p:90,v:21},{id:'santa_suit',s:'outfit',e:'🎅',n:'Костюм Діда Мороза',p:180,v:21}];
 const WINTER_START='2026-11-30',WINTER_END='2026-12-31';
-const winterDate=()=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()),v=Object.fromEntries(p.map(x=>[x.type,x.value]));return `${v.year}-${v.month}-${v.day}`};
+const localDay=(date=new Date())=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date),v=Object.fromEntries(p.map(x=>[x.type,x.value]));return `${v.year}-${v.month}-${v.day}`};
+const shiftDay=(day,n)=>{const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const winterDate=localDay;
 const winterDay=d=>Math.floor((Date.parse(d+'T12:00:00Z')-Date.parse(WINTER_START+'T12:00:00Z'))/864e5)+1;
 const winterPrize=n=>n===12?{item:'winter_cape',name:'Святковий плащ Північного сяйва',icon:'🧥'}:n===24?{item:'a12',name:'Аура Полярного сяйва',icon:'🌌'}:{coins:n===32?200:n%7===0?100:25+n*5};
 const coinGain=(u,n)=>Math.round(n*(u.eq&&u.eq.pet==='p8'?2:1));
 // ===== v14: серії днів, завдання дня, статистика для звітів =====
-const td=()=>new Date().toISOString().slice(0,10),yd=()=>new Date(Date.now()-864e5).toISOString().slice(0,10);
+const td=()=>localDay(),yd=()=>shiftDay(td(),-1);
 const SUBJ=SEED.subjects.map(s=>s.id),BON={3:5,7:15,14:30,30:60};
 const QS=[{id:'c10',r:10,ok:d=>d.c>=10},{id:'m2',r:10,ok:d=>d.m.length>=2},{id:'n3',r:15,ok:d=>d.n>=3}];
 const dqv=u=>u.dq&&u.dq.d===td()?u.dq:{d:td(),c:0,m:[],n:0,cl:[]};
@@ -49,9 +51,19 @@ function cleanQs(raw){
   if(new Set(x.slice(1).map(s=>s.toLowerCase())).size<4)return{err:'Питання '+(i+1)+': відповіді мають бути різними'};
   qs.push(x)}
  return{qs}}
+function cleanLevels(raw){
+ if(!Array.isArray(raw)||raw.length>100)return{err:'Некоректний список рівнів'};
+ const levels=[];
+ for(const [i,level] of raw.entries()){
+  if(!Array.isArray(level))return{err:'Рівень '+(i+1)+': некоректний формат'};
+  if(!level.length)continue;
+  const r=cleanQs(level);if(r.err)return{err:'Рівень '+(i+1)+': '+r.err};levels.push(r.qs)
+ }
+ return{levels}}
 
 export async function onRequest({request:req,env,params}){
- const path=[].concat(params.path||[]).join('/'),body=req.method==='POST'?await req.json().catch(()=>({})):{};
+ const path=[].concat(params.path||[]).join('/'),parsed=req.method==='POST'?await req.json().catch(()=>({})):{};
+ const body=parsed&&typeof parsed==='object'&&!Array.isArray(parsed)?parsed:{};
  const A=await ck(env,req),K=env.BM;
  if(!K)return E('KV namespace BM не підключено');
  const dbr=await K.get('db'),db=JSON.parse(dbr||'null')||{q:SEED.q,olymp:[],shop:SEED.shop};
@@ -79,7 +91,7 @@ export async function onRequest({request:req,env,params}){
  }
  if((db.sv||0)<21){for(const it of SANTA_SHOP)if(!db.shop.some(x=>x.id===it.id))db.shop.push(it);db.sv=21;await sv()}
  const gu=async n=>{const u=JSON.parse(await K.get('u:'+n)||'null');if(u&&(typeof u.eq!=='object'||!u.eq))u.eq={};return u},su=(n,u)=>K.put('u:'+n,JSON.stringify(u));
- const pub=u=>({nick:u.nick,coins:u.coins,xp:u.xp,own:u.own,eq:u.eq,st:u.st,lang:u.lang,br:Math.max(0,3-(u.bd&&u.bd.d===new Date().toISOString().slice(0,10)?u.bd.n:0)),bc:u.bc||[],sk:skv(u),dq:dqv(u)});
+ const pub=u=>({nick:u.nick,coins:u.coins,xp:u.xp,own:u.own,eq:u.eq,st:u.st,lang:u.lang,br:Math.max(0,3-(u.bd&&u.bd.d===td()?u.bd.n:0)),bc:u.bc||[],sk:skv(u),dq:dqv(u)});
  const can=s=>A&&A.r==='t'&&(A.s==='admin'||A.s===s),adm=A&&A.r==='t'&&A.s==='admin';
  const sync=(u)=>{lb[u.nick]={c:u.coins,x:u.xp,a:u.eq}};
  const islandPub=i=>i?({id:i.id,title:i.title,subject:i.subject,candies:i.candies||0,multiplier:i.multiplier||1,bonus:i.bonus||0,lights:!!i.lights,houses:i.houses||[],upgrades:i.upgrades||[]}):null;
@@ -106,7 +118,7 @@ export async function onRequest({request:req,env,params}){
 
  if(!A)return J({err:'Потрібен вхід'},401);
 
- const gm=path.match(/^game\/(\w+)(?:\/(\w+))?$/);
+ const gm=path.match(/^game\/(\w+)(?:\/([\w-]+))?$/);
  if(gm){
   const gd=(c,a,b)=>env.GAME.get(env.GAME.idFromName(c)).fetch('https://g/'+a,{method:'POST',body:JSON.stringify(b)}).then(r=>r.json());
   const RR=async(a,b)=>{const r=await gd(gm[1],a,b);return r.err?E(r.err):J(r)};
@@ -121,12 +133,13 @@ export async function onRequest({request:req,env,params}){
    await gd(code,'init',{qs,per:Math.min(Math.max(+body.per||20,5),60),subject:body.subject,mode:['team','race','heist','robotrun','freeze','king','tree','snowball'].includes(body.mode)?body.mode:'classic',dur:Math.min(Math.max(+body.mins||5,1),30)*60});
    return J({code});}
   const a=gm[2]||'state';
-  if(['start','next','end'].includes(a)){if(A.r!=='t')return J({err:'Тільки вчитель'},403);return RR(a,{s:A.s})}
+  if(['start','next','end','vote-close'].includes(a)){if(A.r!=='t')return J({err:'Тільки вчитель'},403);return RR(a,{s:A.s,mode:body.mode})}
   // Нік береться з підписаного токена — без читання KV на кожен запит (економить ліміти Cloudflare)
    const nk=A.r==='s'?A.n:'';
    if(a==='state')return RR('state',{nick:nk});
    if(!nk)return E('Тільки учні');
    if(a==='join'){const u=await gu(nk);if(!u)return J({err:'Немає акаунта'},401);return RR('join',{nick:u.nick,eq:u.eq});}
+   if(a==='vote')return RR('vote',{nick:nk,mode:String(body.mode||'')});
    if(a==='move')return RR('move',{nick:nk,dx:body.dx??body.x??0,dy:body.dy??body.y??0});
    if(a==='boost')return RR('boost',{nick:nk});
    if(a==='fifty')return RR('fifty',{nick:nk});
@@ -180,33 +193,37 @@ export async function onRequest({request:req,env,params}){
    return J({ok:1,gain,reward,day,claimedToday:true,prizes:prizesNow,me:pub(u)});
   }
   if(path==='score'){
-   const t=Math.min(+body.t||0,20),c=Math.min(+body.c||0,t);
-   const g=body.mode==='blitz'?c*3:body.mode==='game'?c*2:c*2+(t&&c===t?5:0);
+   if(!['quiz','blitz','game'].includes(body.mode))return E('Невідомий режим гри');
+   if(body.mode==='quiz'&&(!SUBJ.includes(body.s)||!Number.isInteger(+body.l)||+body.l<0||!Array.isArray(db.q[body.s]?.[+body.l])))return E('Некоректний предмет або рівень');
+   const t=Math.max(0,Math.min(20,Math.floor(Number(body.t)||0))),c=Math.max(0,Math.min(t,Math.floor(Number(body.c)||0)));
+   const total=body.mode==='quiz'?Math.min(t,db.q[body.s][+body.l].length):t,correct=Math.min(c,total);
+   const g=body.mode==='blitz'?correct*3:body.mode==='game'?correct*2:correct*2+(total&&correct===total?5:0);
    const gain=coinGain(u,g);u.coins+=gain;u.xp+=g;
-   if(body.mode==='quiz'){const k=body.s+':'+body.l;u.st[k]=Math.max(u.st[k]||0,c)}
-   act(u,['quiz','blitz','game'].includes(body.mode)?body.mode:'quiz',body.mode==='quiz'?body.s:'',c,t,body.w);
+   if(body.mode==='quiz'){const k=body.s+':'+body.l;u.st[k]=Math.max(u.st[k]||0,correct)}
+   act(u,body.mode,body.mode==='quiz'?body.s:'',correct,total,body.w);
    sync(u);await su(u.nick,u);await sl();return J({gain,me:pub(u)});}
   if(path==='olres'){
    const o=db.olymp.find(x=>x.id===body.id);
    if(!o||o.until<Date.now())return E('Олімпіаду завершено');
    o.res=o.res||{};if(o.res[u.nick])return E('Ти вже брав(ла) участь');
-   const c=Math.min(+body.c||0,o.qs.length);o.res[u.nick]={c,ms:+body.ms||0};
+   const c=Math.max(0,Math.min(o.qs.length,Math.floor(Number(body.c)||0))),ms=Math.max(0,Math.min(1800000,Math.floor(Number(body.ms)||0)));o.res[u.nick]={c,ms};
    const g=c*5,gain=coinGain(u,g);u.coins+=gain;u.xp+=g;act(u,'olymp',o.subject,c,o.qs.length);sync(u);
    await sv();await su(u.nick,u);await sl();return J({gain,me:pub(u)});}
   if(path==='buy'){
    const it=db.shop.find(x=>x.id===body.id);
    if(!it)return E('Немає такого товару');
+   if(!Number.isSafeInteger(it.p)||it.p<0)return E('Цей товар має некоректну ціну');
    if(!u.own.includes(it.id)){if(u.coins<it.p)return E('Не вистачає монет');u.coins-=it.p;u.own.push(it.id)}
    if(u.eq[it.s]===it.id)delete u.eq[it.s];else u.eq[it.s]=it.id;sync(u);await su(u.nick,u);await sl();return J({me:pub(u)});}
-  if(path==='wheel'){const d=new Date().toISOString().slice(0,10);if(u.wd===d)return E('Сьогодні вже крутив(ла) — приходь завтра!');
+  if(path==='wheel'){const d=td();if(u.wd===d)return E('Сьогодні вже крутив(ла) — приходь завтра!');
    const P=[5,10,15,20,30,50,10,5],k=Math.floor(Math.random()*P.length),gain=coinGain(u,P[k]);u.wd=d;u.coins+=gain;u.xp+=P[k];sync(u);await su(u.nick,u);await sl();return J({k,gain,me:pub(u)});}
   if(path==='bossfight'){
    const b=db.boss;if(!b)return E('Боса немає');
    if(b.hp<=0)return E('Боса вже переможено!');if(b.until<Date.now())return E('Час бою вийшов');
    if(LGS.includes(b.subject)&&u.lang!==b.subject)return E('Цей бос для іншої мови');
-   const d=new Date().toISOString().slice(0,10);if(!u.bd||u.bd.d!==d)u.bd={d,n:0};
+   const d=td();if(!u.bd||u.bd.d!==d)u.bd={d,n:0};
    if(u.bd.n>=3)return E('Сьогодні раунди закінчились — приходь завтра');
-   const t=Math.min(Math.max(+body.t||0,0),5),c=Math.min(Math.max(+body.c||0,0),t),dm=Math.min(c,b.hp);
+   const t=Math.max(0,Math.min(5,Math.floor(Number(body.t)||0))),c=Math.max(0,Math.min(t,Math.floor(Number(body.c)||0))),dm=Math.min(c,b.hp);
    u.bd.n++;b.hp-=dm;b.hits[u.nick]=(b.hits[u.nick]||0)+dm;if(b.hp<=0)b.won=Date.now();
    const g=c*2,gain=coinGain(u,g);u.coins+=gain;u.xp+=g;act(u,'boss',b.subject,c,t);sync(u);
    await sv();await su(u.nick,u);await sl();return J({gain,hp:b.hp,me:pub(u)});}
@@ -224,16 +241,19 @@ export async function onRequest({request:req,env,params}){
  }
  // ===== вчитель =====
  if(path==='saveq'){
-  if(!can(body.subject))return J({err:'Це не твій предмет'},403);
-  db.q[body.subject]=body.levels;await sv();return J({ok:1});}
+  if(!SUBJ.includes(body.subject)||!can(body.subject))return J({err:'Це не твій предмет'},403);
+  const cleaned=cleanLevels(body.levels);if(cleaned.err)return E(cleaned.err);
+  db.q[body.subject]=cleaned.levels;await sv();return J({ok:1});}
  if(path==='olymp'){
   if(body.del){const o=db.olymp.find(x=>x.id===body.del);
    if(!o||!can(o.subject))return J({err:'Заборонено'},403);
    db.olymp=db.olymp.filter(x=>x.id!==body.del);await sv();return J({ok:1});}
-  if(!can(body.subject))return J({err:'Це не твій предмет'},403);
-  if(!body.qs||!body.qs.length)return E('Додай питання');
-  db.olymp.push({id:'o'+Date.now(),title:String(body.title).slice(0,60),subject:body.subject,
-   until:Date.now()+(+body.days||3)*864e5,qs:body.qs,res:{}});
+  if(!SUBJ.includes(body.subject)||!can(body.subject))return J({err:'Це не твій предмет'},403);
+  const cleaned=cleanQs(body.qs);if(cleaned.err)return E(cleaned.err);
+  const title=String(body.title||'').trim().slice(0,60);if(!title)return E('Дай олімпіаді назву');
+  const days=Math.max(1,Math.min(30,Math.floor(Number(body.days)||3)));
+  db.olymp.push({id:'o'+Date.now(),title,subject:body.subject,
+   until:Date.now()+days*864e5,qs:cleaned.qs,res:{}});
   await sv();return J({ok:1});}
  if(path==='island-create'){
   const subject=String(body.subject||''),title=String(body.title||'Новорічний острів').trim().slice(0,50);
@@ -270,9 +290,18 @@ export async function onRequest({request:req,env,params}){
   const top=Object.entries(ms).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,n])=>({s:k.split('|')[0],q:k.slice(k.indexOf('|')+1),n}));
   return J({rows,top});}
  if(!adm)return J({err:'Тільки класний керівник'},403);
- if(path==='shop'){db.shop=body.items;await sv();return J({ok:1});}
+ if(path==='shop'){
+  if(!Array.isArray(body.items)||body.items.length>300)return E('Некоректний список товарів');
+  const slots=new Set(['hat','face','outfit','pet','bg','anim','aura']),ids=new Set(),items=[];
+  for(const x of body.items){
+   if(!x||typeof x!=='object'||!slots.has(x.s)||typeof x.id!=='string'||! /^[\w-]{1,40}$/.test(x.id)||ids.has(x.id))return E('Перевір категорію та унікальний код кожного товару');
+   const price=Number(x.p);if(!Number.isSafeInteger(price)||price<0||price>1000000)return E('Ціна має бути від 0 до 1 000 000 монет');
+   ids.add(x.id);items.push({...x,id:x.id,s:x.s,e:String(x.e||'🎁').slice(0,16),n:String(x.n||'Новий товар').trim().slice(0,60),p:price})
+  }
+  db.shop=items;await sv();return J({ok:1});}
  if(path==='coins'){const u=await gu(nick);if(!u)return E('Немає такого учня');
-  u.coins=Math.max(0,u.coins+(+body.delta||0));sync(u);await su(nick,u);await sl();return J({ok:1,coins:u.coins});}
+  const delta=Number(body.delta);if(!Number.isFinite(delta))return E('Введи коректну кількість монет');
+  u.coins=Math.max(0,Math.min(1000000000,u.coins+Math.trunc(delta)));sync(u);await su(nick,u);await sl();return J({ok:1,coins:u.coins});}
  if(path==='deluser'){delete lb[nick];await K.delete('u:'+nick);await sl();return J({ok:1});}
  return E('?');
 }
