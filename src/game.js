@@ -89,7 +89,7 @@ export class Game{
   if(!this.g)this.g=await this.s.storage.get('g');
   let g=this.g;const save=()=>this.s.storage.put('g',this.g);
   if(a==='init'){
-   g=this.g={mode:b.mode||'classic',phase:'vote',voteModes:LIVE_MODES,votingClosed:false,voteTie:[],qi:-1,per:b.per,dur:b.dur,subject:b.subject,t0:0,end:0,players:{},treeGoal:25,
+   g=this.g={mode:b.mode||'classic',phase:'vote',voteModes:LIVE_MODES,votingClosed:false,voteTie:[],qi:-1,per:b.per,dur:b.dur,subject:b.subject,owner:b.owner||'',t0:0,end:0,players:{},treeGoal:25,
     qs:b.qs.map(q=>{const o=sh(q.slice(1).map((t,i)=>[t,i===0]));return{q:q[0],a:o.map(x=>x[0]),c:o.findIndex(x=>x[1])}})};
    await save();return R({ok:1});
   }
@@ -99,7 +99,7 @@ export class Game{
   if(g.phase==='q'&&(now>=g.t0+g.per*1000||(P.length&&P.every(p=>p.ans[g.qi]))))g.phase='result';
   if(g.phase==='race'&&(now>=g.end||(P.length&&P.every(p=>p.i>=n))))g.phase='end';
   if(['start','next','end','vote-close'].includes(a)){
-   if(!(b.s==='admin'||b.s===g.subject))return R({err:'Це не твоя гра'});
+   if(!(b.s==='admin'||b.s===g.subject||(g.owner&&b.host===g.owner)))return R({err:'Керувати грою може лише її творець або вчитель цього предмета'});
    if(a==='vote-close'){
     if(g.phase!=='vote')return R({err:'Голосування вже завершено'});
     if(!P.length)return R({err:'Дочекайся, поки приєднається хоча б один учень'});

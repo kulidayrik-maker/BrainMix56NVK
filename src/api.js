@@ -130,17 +130,28 @@ export async function onRequest({request:req,env,params}){
   const gd=(c,a,b)=>env.GAME.get(env.GAME.idFromName(c)).fetch('https://g/'+a,{method:'POST',body:JSON.stringify(b)}).then(r=>r.json());
   const RR=async(a,b)=>{const r=await gd(gm[1],a,b);return r.err?E(r.err):J(r)};
   if(gm[1]==='new'){
-   if(!can(body.subject))return J({err:'Це не твій предмет'},403);
+   const subject=String(body.subject||'');
+   if(A.r==='t'&&!can(subject))return J({err:'Це не твій предмет'},403);
+   if(A.r==='s'){
+    const u=await gu(A.n);
+    if(!u||!SEED.subjects.some(s=>s.id===subject))return J({err:'Обери доступний предмет'},403);
+    if(['de','es'].includes(subject)&&u.lang!==subject)return J({err:'Обери свою іноземну мову'},403);
+   }
+   if(A.r!=='s'&&A.r!=='t')return J({err:'Потрібен вхід'},401);
    let qs;
    if(Array.isArray(body.qs)&&body.qs.length){const r=cleanQs(body.qs);if(r.err)return E(r.err);qs=r.qs}
    else{
     const L=(db.q[body.subject]||[]).flat();if(!L.length)return E('У предмета немає питань');
     qs=L.sort(()=>Math.random()-.5).slice(0,Math.min(+body.n||10,30))}
    const code=String(100000+Math.floor(Math.random()*900000));
-   await gd(code,'init',{qs,per:Math.min(Math.max(+body.per||20,5),60),subject:body.subject,mode:['team','race','heist','robotrun','freeze','king','tree','snowball'].includes(body.mode)?body.mode:'classic',dur:Math.min(Math.max(+body.mins||5,1),30)*60});
+   await gd(code,'init',{qs,per:Math.min(Math.max(+body.per||20,5),60),subject,owner:A.r==='s'?A.n:'',mode:['team','race','heist','robotrun','freeze','king','tree','snowball'].includes(body.mode)?body.mode:'classic',dur:Math.min(Math.max(+body.mins||5,1),30)*60});
    return J({code});}
   const a=gm[2]||'state';
-  if(['start','next','end','vote-close'].includes(a)){if(A.r!=='t')return J({err:'Тільки вчитель'},403);return RR(a,{s:A.s,mode:body.mode})}
+  if(['start','next','end','vote-close'].includes(a)){
+   if(A.r==='t')return RR(a,{s:A.s,mode:body.mode});
+   if(A.r==='s')return RR(a,{host:A.n,mode:body.mode});
+   return J({err:'Потрібен вхід'},401);
+  }
   // Нік береться з підписаного токена — без читання KV на кожен запит (економить ліміти Cloudflare)
    const nk=A.r==='s'?A.n:'';
    if(a==='state')return RR('state',{nick:nk});
