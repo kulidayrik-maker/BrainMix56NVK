@@ -95,7 +95,7 @@ export async function onRequest({request:req,env,params}){
  if((db.sv||0)<22){for(const it of SANTA_LIMITED){const i=db.shop.findIndex(x=>x.id===it.id);if(i<0)db.shop.push(it);else db.shop[i]=it}db.sv=22;await sv()}
  if((db.sv||0)<23){const i=db.shop.findIndex(x=>x.id===MINECRAFT_SHOP.id);if(i<0)db.shop.push(MINECRAFT_SHOP);else db.shop[i]=MINECRAFT_SHOP;db.sv=23;await sv()}
  const gu=async n=>{const u=JSON.parse(await K.get('u:'+n)||'null');if(u&&(typeof u.eq!=='object'||!u.eq))u.eq={};return u},su=(n,u)=>K.put('u:'+n,JSON.stringify(u));
- const pub=u=>({nick:u.nick,coins:u.coins,xp:u.xp,own:u.own,eq:u.eq,st:u.st,lang:u.lang,br:Math.max(0,3-(u.bd&&u.bd.d===td()?u.bd.n:0)),bc:u.bc||[],sk:skv(u),dq:dqv(u)});
+ const pub=u=>({nick:u.nick,coins:u.coins,xp:u.xp,own:u.own,eq:u.eq,st:u.st,lang:u.lang,br:Math.max(0,3-(u.bd&&u.bd.d===td()?u.bd.n:0)),wheelReady:u.wd!==td(),bc:u.bc||[],sk:skv(u),dq:dqv(u)});
  const can=s=>A&&A.r==='t'&&(A.s==='admin'||A.s===s),adm=A&&A.r==='t'&&A.s==='admin';
  const sync=(u)=>{lb[u.nick]={c:u.coins,x:u.xp,a:u.eq}};
  const islandPub=i=>i?({id:i.id,title:i.title,subject:i.subject,candies:i.candies||0,multiplier:i.multiplier||1,bonus:i.bonus||0,lights:!!i.lights,houses:i.houses||[],upgrades:i.upgrades||[]}):null;

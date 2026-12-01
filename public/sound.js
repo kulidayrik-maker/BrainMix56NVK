@@ -10,7 +10,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #snd{position:fixed;left:12px;bottom:12px;z-index:9;display:flex;gap:8px}#snd button{width:42px;height:42px;border-radius:50%;border:1px solid #ffffff2a;background:#0a0f20cc;backdrop-filter:blur(8px);color:#fff;font-size:19px;cursor:pointer}#snd button.off{opacity:.45}
 </style>`);
 window.FX=(()=>{
- let C,mg,mb,noise,on=localStorage.bmS!=='0',mus=localStorage.bmM!=='0',cur=false,timer,step=0,nxt=0;
+ let C,mg,mb,noise,on=localStorage.bmS!=='0',mus=localStorage.bmM!=='0',relaxOn=localStorage.bmRelax==='1',cur=false,timer,step=0,nxt=0;
  const N=s=>261.63*2**(s/12);
  const ctx=()=>{try{if(!C){C=new(window.AudioContext||window.webkitAudioContext)();mg=C.createGain();mg.gain.value=.9;mg.connect(C.destination);mb=C.createGain();mb.gain.value=.55;mb.connect(mg);
   const n=C.sampleRate>>1,b=C.createBuffer(1,n,C.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;noise=b}
@@ -36,16 +36,17 @@ window.FX=(()=>{
  };
  const MP={
   lobby:{bpm:92,hat:0,bass:[0,,0,,5,,5,,7,,7,,5,,3,],lead:[12,,16,,19,,16,,14,,17,,21,,17,]},
-  quiz:{bpm:134,hat:1,bass:[0,0,,0,0,0,,0,3,3,,3,5,5,,5],lead:[24,,19,,22,,19,,24,,19,,26,,22,]}
+  quiz:{bpm:134,hat:1,bass:[0,0,,0,0,0,,0,3,3,,3,5,5,,5],lead:[24,,19,,22,,19,,24,,19,,26,,22,]},
+  relax:{bpm:64,hat:0,bass:[0,,,,,7,,,,,5,,,,,3],lead:[12,,,16,,,19,,,16,,,14,,,12],bassVol:.07,leadVol:.026,leadWave:'sine',bassWave:'sine',leadLength:1.9}
  };
  const sched=()=>{const p=MP[cur];if(!p||!C)return;const d=60/p.bpm/2;
   while(nxt<C.currentTime+.25){const i=step%16,b=p.bass[i],l=p.lead[i];
-   if(b!=null)tone(N(b-12),nxt,d*1.8,'triangle',.24,0,mb);if(l!=null)tone(N(l),nxt,d*1.5,'square',.04,0,mb);if(p.hat&&i%2)hiss(nxt,.05,.06,mb);step++;nxt+=d}};
+   if(b!=null)tone(N(b-12),nxt,d*1.8,p.bassWave||'triangle',p.bassVol||.24,0,mb);if(l!=null)tone(N(l),nxt,d*(p.leadLength||1.5),p.leadWave||'square',p.leadVol||.04,0,mb);if(p.hat&&i%2)hiss(nxt,.05,.06,mb);step++;nxt+=d}};
  const fxe=(cls,txt,x,y)=>{const s=document.createElement('span');s.className=cls;s.textContent=txt;s.style.left=x+'px';s.style.top=y+'px';document.body.append(s);setTimeout(()=>s.remove(),1200)};
  const mid=el=>{const r=(el||document.body).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
  const F={
   snd(k){if(!on)return;const c=ctx();if(c&&SND[k])SND[k](c.currentTime)},
-  music(k){if(!on||!mus)k=false;if(k===cur)return;cur=k;clearInterval(timer);if(!k)return;const c=ctx();if(!c)return;step=0;nxt=c.currentTime+.05;timer=setInterval(sched,80)},
+  music(k){if(!on||!mus)k=false;else if(relaxOn)k='relax';if(k===cur)return;cur=k;clearInterval(timer);if(!k)return;const c=ctx();if(!c)return;step=0;nxt=c.currentTime+.05;timer=setInterval(sched,80)},
   shake(el){if(!el)return;el.classList.remove('shk');void el.offsetWidth;el.classList.add('shk')},
   float(txt,el){const[x,y]=mid(el);fxe('fly',txt,x,y)},
   burst(el){const[x,y]=mid(el);for(let i=0;i<16;i++){const d=document.createElement('span');d.className='bp';d.style.cssText=`left:${x}px;top:${y}px;background:hsl(${Math.random()*360} 90% 60%)`;document.body.append(d);
@@ -56,9 +57,10 @@ window.FX=(()=>{
   chest(r){if(!r)return;const m={g:['coin','🪙'],bomb:['bomb','💥'],steal:['steal','🕵️'],swap:['swap','🔄'],x2:['win','💎']}[r.t]||['coin','🪙'];
    F.snd('chest');setTimeout(()=>{F.snd(m[0]);F.rain(m[1],r.t==='g'?Math.min(45,10+Math.round((r.v||0)/5)):22)},520)}
  };
- const ui=()=>{const d=document.createElement('div');d.id='snd';d.innerHTML='<button id=s1 title="Звуки"></button><button id=s2 title="Музика (на екрані вчителя)"></button>';document.body.append(d);
-  const up=()=>{s1.textContent=on?'🔊':'🔇';s1.classList.toggle('off',!on);s2.textContent='🎵';s2.classList.toggle('off',!mus||!on)};up();
-  s1.onclick=()=>{on=!on;localStorage.bmS=on?'1':'0';if(!on)F.music(false);up();F.snd('click')};
-  s2.onclick=()=>{mus=!mus;localStorage.bmM=mus?'1':'0';if(!mus)F.music(false);up()}};
+ const ui=()=>{const d=document.createElement('div');d.id='snd';d.innerHTML='<button id=s1 title="Звуки"></button><button id=s2 title="Музичний супровід"></button><button id=s3 title="Спокійна фонова музика" aria-label="Спокійна фонова музика">🌿</button>';document.body.append(d);
+  const up=()=>{s1.textContent=on?'🔊':'🔇';s1.classList.toggle('off',!on);s2.textContent='🎵';s2.classList.toggle('off',!mus||!on);s3.classList.toggle('off',!relaxOn||!on||!mus)};up();
+  s1.onclick=()=>{on=!on;localStorage.bmS=on?'1':'0';if(!on)F.music(false);else if(relaxOn&&mus)F.music('relax');up();F.snd('click')};
+  s2.onclick=()=>{mus=!mus;localStorage.bmM=mus?'1':'0';if(!mus)F.music(false);else if(relaxOn)F.music('relax');up()};
+  s3.onclick=()=>{relaxOn=!relaxOn;localStorage.bmRelax=relaxOn?'1':'0';F.music(relaxOn?'relax':false);up()}};
  document.addEventListener('click',e=>{ctx();if(e.target.closest('nav button,.btn,.tile,.mode,.it'))F.snd('click')},true);
  ui();return F})();
