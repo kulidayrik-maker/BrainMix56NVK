@@ -161,7 +161,7 @@ export async function onRequest({request:req,env,params}){
     const L=(db.q[body.subject]||[]).flat();if(!L.length)return E('У предмета немає питань');
     qs=L.sort(()=>Math.random()-.5).slice(0,Math.min(+body.n||10,30))}
    const code=String(100000+Math.floor(Math.random()*900000));
-   await gd(code,'init',{qs,per:Math.min(Math.max(+body.per||20,5),60),subject,owner:A.r==='s'?A.n:'',mode:['team','race','heist','robotrun','freeze','king','tree','snowball'].includes(body.mode)?body.mode:'classic',dur:Math.min(Math.max(+body.mins||5,1),30)*60});
+   await gd(code,'init',{qs,per:Math.min(Math.max(+body.per||20,5),60),subject,owner:A.r==='s'?A.n:'',mode:['team','race','heist','robotrun','freeze','king','tree','snowball','lava'].includes(body.mode)?body.mode:'classic',dur:Math.min(Math.max(+body.mins||5,1),30)*60});
    return J({code});}
   const a=gm[2]||'state';
   if(['start','next','end','vote-close'].includes(a)){
