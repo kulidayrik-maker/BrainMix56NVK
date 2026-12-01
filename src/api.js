@@ -23,6 +23,7 @@ const SANTA_LIMITED=[{id:'winter_cape',s:'outfit',e:'🧥',n:'Святковий
 const MINECRAFT_SHOP={id:'o10',s:'outfit',e:'🧥',n:'Пуховик «Кріпер і земля»',p:160,v:23};
 const SINGING_MONSTERS_SHOP=[{id:'p9',s:'pet',e:'🐸🎶',n:'Співочий монстрик',p:180,v:24},{id:'a13',s:'aura',e:'🎼',n:'Мелодія острова',p:140,v:24}];
 const KVIZORIA_MINDO_SHIRT={id:'o11',s:'outfit',e:'👕',n:'Футболка «Kvizoriya × Mindo»',p:120,v:25,collab:true};
+const WINTER_PLAID_PAJAMAS={id:'o12',s:'outfit',e:'🧦',n:'Новорічний костюм «Червона клітинка»',p:150,v:26,winter:true};
 const PROMO_CODES={MINDOOPENING:{coins:120,title:'Промокод MINDOOPENING'}};
 const WINTER_START='2026-11-30',WINTER_END='2026-12-31';
 const localDay=(date=new Date())=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date),v=Object.fromEntries(p.map(x=>[x.type,x.value]));return `${v.year}-${v.month}-${v.day}`};
@@ -99,6 +100,7 @@ export async function onRequest({request:req,env,params}){
  if((db.sv||0)<23){const i=db.shop.findIndex(x=>x.id===MINECRAFT_SHOP.id);if(i<0)db.shop.push(MINECRAFT_SHOP);else db.shop[i]=MINECRAFT_SHOP;db.sv=23;await sv()}
  if((db.sv||0)<24){for(const it of SINGING_MONSTERS_SHOP){const i=db.shop.findIndex(x=>x.id===it.id);if(i<0)db.shop.push(it);else db.shop[i]=it}db.sv=24;await sv()}
  if((db.sv||0)<25){const i=db.shop.findIndex(x=>x.id===KVIZORIA_MINDO_SHIRT.id);if(i<0)db.shop.push(KVIZORIA_MINDO_SHIRT);else db.shop[i]=KVIZORIA_MINDO_SHIRT;db.sv=25;await sv()}
+ if((db.sv||0)<26){const i=db.shop.findIndex(x=>x.id===WINTER_PLAID_PAJAMAS.id);if(i<0)db.shop.push(WINTER_PLAID_PAJAMAS);else db.shop[i]=WINTER_PLAID_PAJAMAS;db.sv=26;await sv()}
  const gu=async n=>{const u=JSON.parse(await K.get('u:'+n)||'null');if(u&&(typeof u.eq!=='object'||!u.eq))u.eq={};return u},su=(n,u)=>K.put('u:'+n,JSON.stringify(u));
  const pub=u=>({nick:u.nick,coins:u.coins,xp:u.xp,own:u.own,eq:u.eq,st:u.st,lang:u.lang,br:Math.max(0,3-(u.bd&&u.bd.d===td()?u.bd.n:0)),wheelReady:u.wd!==td(),bc:u.bc||[],sk:skv(u),dq:dqv(u)});
  const can=s=>A&&A.r==='t'&&(A.s==='admin'||A.s===s),adm=A&&A.r==='t'&&A.s==='admin';
