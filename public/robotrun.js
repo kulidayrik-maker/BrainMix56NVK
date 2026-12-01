@@ -37,7 +37,7 @@
  let state=null,canvas=null,host=false,opts={},raf=0,sendTimer=0,moveDebounce=0,lastMoveSend=0,lastStatePerf=0,dir={x:0,y:0},keys=new Set(),joy=null,downId=null,lastSent='',renderPositions=new Map();
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const item=(id)=>id&&opts.shop&&opts.shop.find(x=>x.id===id);
- const colorFrom=(id,palette)=>{if(!id)return palette[0];if(id==='o10')return '#25b957';let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;return palette[h%palette.length]};
+ const colorFrom=(id,palette)=>{if(!id)return palette[0];if(id==='o10')return '#25b957';if(id==='o11')return '#dfc6a0';let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;return palette[h%palette.length]};
  function rr(ctx,x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
  function drawRobot(c,x,y,scale,t){c.save();c.translate(x,y);c.scale(scale,scale);
   c.globalAlpha=.25;c.fillStyle='#000';c.beginPath();c.ellipse(0,35,43,12,0,0,Math.PI*2);c.fill();c.globalAlpha=1;
@@ -92,7 +92,8 @@
   c.fillStyle='#fff';c.beginPath();c.arc(-4.4,-22.8,.45,0,Math.PI*2);c.arc(3.6,-22.8,.45,0,Math.PI*2);c.fill();
   c.strokeStyle='#8c4550';c.lineWidth=1.35;c.beginPath();c.arc(0,-18.5,3.3,.15,Math.PI-.15);c.stroke();
   // little outfit emblem / personal items
-  if(out&&eq.outfit!=='o10'){c.font='11px system-ui';c.textAlign='center';c.fillText(out.e||'★',0,7)}
+  if(eq.outfit==='o11'){c.textAlign='center';c.font='900 3.8px system-ui';c.fillStyle='#423326';c.fillText('Kvizoriya',0,1);c.font='900 5px system-ui';c.fillStyle='#d47a58';c.fillText('×',0,6);c.font='900 4px system-ui';c.fillStyle='#467e80';c.fillText('Mindo',0,11)}
+  else if(out&&eq.outfit!=='o10'){c.font='11px system-ui';c.textAlign='center';c.fillText(out.e||'★',0,7)}
   if(face){c.font='13px system-ui';c.textAlign='center';c.fillText(face.e||'',0,-18)}
   if(hat){c.font='17px system-ui';c.textAlign='center';c.fillText(hat.e||'🎩',0,-34)}
   if(pet){c.save();c.translate(17,11+Math.sin(t/130)*2);c.fillStyle='#0005';c.beginPath();c.ellipse(0,8,8,2.5,0,0,Math.PI*2);c.fill();c.font='17px system-ui';c.textAlign='center';c.fillText(pet.e||'🐾',0,5);c.restore()}
