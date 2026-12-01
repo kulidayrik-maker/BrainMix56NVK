@@ -24,6 +24,17 @@ const MINECRAFT_SHOP={id:'o10',s:'outfit',e:'🧥',n:'Пуховик «Кріп�
 const SINGING_MONSTERS_SHOP=[{id:'p9',s:'pet',e:'🐸🎶',n:'Співочий монстрик',p:180,v:24},{id:'a13',s:'aura',e:'🎼',n:'Мелодія острова',p:140,v:24}];
 const KVIZORIA_MINDO_SHIRT={id:'o11',s:'outfit',e:'👕',n:'Футболка «Kvizoriya × Mindo»',p:120,v:25,collab:true};
 const WINTER_PLAID_PAJAMAS={id:'o12',s:'outfit',e:'🧦',n:'Новорічний костюм «Червона клітинка»',p:150,v:26,winter:true};
+const ORANGE_HOLIDAY_SHIRT={id:'o16',s:'outfit',e:'👔',n:'Святкова сорочка «Помаранчевий настрій»',p:145,v:28};
+const HERO_STYLE_DROP=[
+ {id:'o13',s:'outfit',e:'🌌',n:'Худі «Космічна хвиля»',p:170,v:27},
+ {id:'o14',s:'outfit',e:'🪽',n:'Куртка «Зоряний мандрівник»',p:190,v:27},
+ {id:'o15',s:'outfit',e:'🌸',n:'Светр «Рожеві хмаринки»',p:160,v:27},
+ {id:'a14',s:'aura',e:'🌸',n:'Аура сакури',p:150,v:27},
+ {id:'a15',s:'aura',e:'🪐',n:'Неонова орбіта',p:180,v:27},
+ {id:'a16',s:'aura',e:'🦋',n:'Кришталеві метелики',p:170,v:27},
+ {id:'x7',s:'anim',e:'💫',n:'Зоряний танок',p:120,v:27},
+ {id:'x8',s:'anim',e:'🪩',n:'Диско-рух',p:130,v:27}
+];
 const PROMO_CODES={MINDOOPENING:{coins:120,title:'Промокод MINDOOPENING'}};
 const WINTER_START='2026-11-30',WINTER_END='2026-12-31';
 const localDay=(date=new Date())=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date),v=Object.fromEntries(p.map(x=>[x.type,x.value]));return `${v.year}-${v.month}-${v.day}`};
@@ -101,6 +112,8 @@ export async function onRequest({request:req,env,params}){
  if((db.sv||0)<24){for(const it of SINGING_MONSTERS_SHOP){const i=db.shop.findIndex(x=>x.id===it.id);if(i<0)db.shop.push(it);else db.shop[i]=it}db.sv=24;await sv()}
  if((db.sv||0)<25){const i=db.shop.findIndex(x=>x.id===KVIZORIA_MINDO_SHIRT.id);if(i<0)db.shop.push(KVIZORIA_MINDO_SHIRT);else db.shop[i]=KVIZORIA_MINDO_SHIRT;db.sv=25;await sv()}
  if((db.sv||0)<26){const i=db.shop.findIndex(x=>x.id===WINTER_PLAID_PAJAMAS.id);if(i<0)db.shop.push(WINTER_PLAID_PAJAMAS);else db.shop[i]=WINTER_PLAID_PAJAMAS;db.sv=26;await sv()}
+ if((db.sv||0)<27){for(const it of HERO_STYLE_DROP){const i=db.shop.findIndex(x=>x.id===it.id);if(i<0)db.shop.push(it);else db.shop[i]=it}db.sv=27;await sv()}
+ if((db.sv||0)<28){const i=db.shop.findIndex(x=>x.id===ORANGE_HOLIDAY_SHIRT.id);if(i<0)db.shop.push(ORANGE_HOLIDAY_SHIRT);else db.shop[i]=ORANGE_HOLIDAY_SHIRT;db.sv=28;await sv()}
  const gu=async n=>{const u=JSON.parse(await K.get('u:'+n)||'null');if(u&&(typeof u.eq!=='object'||!u.eq))u.eq={};return u},su=(n,u)=>K.put('u:'+n,JSON.stringify(u));
  const pub=u=>({nick:u.nick,coins:u.coins,xp:u.xp,own:u.own,eq:u.eq,st:u.st,lang:u.lang,br:Math.max(0,3-(u.bd&&u.bd.d===td()?u.bd.n:0)),wheelReady:u.wd!==td(),bc:u.bc||[],sk:skv(u),dq:dqv(u)});
  const can=s=>A&&A.r==='t'&&(A.s==='admin'||A.s===s),adm=A&&A.r==='t'&&A.s==='admin';
@@ -264,7 +277,7 @@ export async function onRequest({request:req,env,params}){
    u.bc.push(b.id);u.coins+=gain;u.xp+=g;sync(u);await su(u.nick,u);await sl();return J({gain,top,me:pub(u)});}
   if(path==='qclaim'){const q=QS.find(x=>x.id===body.id),d=dqv(u);if(!q||d.cl.includes(q.id)||!q.ok(d))return E('Ще не виконано');u.dq=d;d.cl.push(q.id);const gain=coinGain(u,q.r);u.coins+=gain;u.xp+=q.r;sync(u);await su(u.nick,u);await sl();return J({gain,me:pub(u)});}
   if(path==='setlang'){if(!LGS.includes(body.lang))return E('?');u.lang=body.lang;await su(u.nick,u);return J({me:pub(u)});}
-  if(path==='setlook'){const h=+body.hair;if(Number.isInteger(h)&&h>=0&&h<6)u.eq.hair=h;if(/^#[0-9a-f]{6}$/i.test(body.hc))u.eq.hc=body.hc;sync(u);await su(u.nick,u);await sl();return J({me:pub(u)});}
+  if(path==='setlook'){const h=+body.hair;if(Number.isInteger(h)&&h>=0&&h<10)u.eq.hair=h;if(/^#[0-9a-f]{6}$/i.test(body.hc))u.eq.hc=body.hc;sync(u);await su(u.nick,u);await sl();return J({me:pub(u)});}
   if(path==='setcol'){if(!/^#[0-9a-f]{6}$/i.test(body.col))return E('?');u.eq.col=body.col;sync(u);await su(u.nick,u);await sl();return J({me:pub(u)});}
   return E('?');
  }

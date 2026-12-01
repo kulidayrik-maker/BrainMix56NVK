@@ -37,7 +37,7 @@
  let state=null,canvas=null,host=false,opts={},raf=0,sendTimer=0,moveDebounce=0,lastMoveSend=0,lastStatePerf=0,dir={x:0,y:0},keys=new Set(),joy=null,downId=null,lastSent='',renderPositions=new Map();
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const item=(id)=>id&&opts.shop&&opts.shop.find(x=>x.id===id);
- const colorFrom=(id,palette)=>{if(!id)return palette[0];if(id==='o10')return '#25b957';if(id==='o11')return '#dfc6a0';if(id==='o12')return '#c13b42';let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;return palette[h%palette.length]};
+ const colorFrom=(id,palette)=>{if(!id)return palette[0];if(id==='o10')return '#25b957';if(id==='o11')return '#dfc6a0';if(id==='o12')return '#c13b42';if(id==='o13')return '#26366e';if(id==='o14')return '#4a78a8';if(id==='o15')return '#e985a8';if(id==='o16')return '#ff7900';let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;return palette[h%palette.length]};
  function rr(ctx,x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
  function drawRobot(c,x,y,scale,t){c.save();c.translate(x,y);c.scale(scale,scale);
   c.globalAlpha=.25;c.fillStyle='#000';c.beginPath();c.ellipse(0,35,43,12,0,0,Math.PI*2);c.fill();c.globalAlpha=1;
@@ -63,7 +63,7 @@
   const pantGrad=c.createLinearGradient(-9,8,9,29);pantGrad.addColorStop(0,'#48506a');pantGrad.addColorStop(.4,pants);pantGrad.addColorStop(1,'#101526');
   c.lineCap='round';c.lineJoin='round';c.strokeStyle=pantGrad;c.lineWidth=8;
   c.beginPath();c.moveTo(-5,9);c.lineTo(-7+legA,24);c.moveTo(5,9);c.lineTo(7+legB,24);c.stroke();
-  if(eq.outfit==='o12'){c.save();c.strokeStyle='#17191e';c.lineWidth=1.7;for(let y=13;y<=23;y+=5){const k=(y-9)/15,lx=-5+(-7+legA+5)*k,rx=5+(7+legB-5)*k;c.beginPath();c.moveTo(lx-3.1,y);c.lineTo(lx+3.1,y);c.moveTo(rx-3.1,y);c.lineTo(rx+3.1,y);c.stroke()}c.strokeStyle='#f0d7c9';c.lineWidth=1;c.beginPath();c.moveTo(-7+legA,11);c.lineTo(-7+legA,23);c.moveTo(7+legB,11);c.lineTo(7+legB,23);c.stroke();c.restore()}
+  if(eq.outfit==='o12'){c.save();c.strokeStyle='#17191e';c.lineWidth=1.8;for(let y=12;y<=24;y+=4){const k=(y-9)/15,lx=-5+(-7+legA+5)*k,rx=5+(7+legB-5)*k;c.beginPath();c.moveTo(lx-3.2,y);c.lineTo(lx+3.2,y);c.moveTo(rx-3.2,y);c.lineTo(rx+3.2,y);c.stroke()}c.strokeStyle='#f0d7c9';c.lineWidth=.85;for(let y=14;y<=22;y+=4){const k=(y-9)/15,lx=-5+(-7+legA+5)*k,rx=5+(7+legB-5)*k;c.beginPath();c.moveTo(lx-3,y+1.5);c.lineTo(lx+3,y+1.5);c.moveTo(rx-3,y+1.5);c.lineTo(rx+3,y+1.5);c.stroke()}c.strokeStyle='#f3dfd1';c.lineWidth=1.1;c.beginPath();c.moveTo(-7+legA,11);c.lineTo(-7+legA,22);c.moveTo(7+legB,11);c.lineTo(7+legB,22);c.stroke();c.restore()}
   c.strokeStyle='#ffffff38';c.lineWidth=1.5;c.beginPath();c.moveTo(-7+legA,13);c.lineTo(-7+legA,21);c.moveTo(7+legB,13);c.lineTo(7+legB,21);c.stroke();
   // sneakers with visible soles
   const shoe=(sx,sy,rot)=>{c.save();c.translate(sx,sy);c.rotate(rot);rr(c,-7,-3,15,8,3,'#f4f6ff','#aab4cf');rr(c,-7,2,16,3,2,'#30384d');c.fillStyle='#fff';c.fillRect(-3,-2,6,1);c.restore()};
@@ -71,10 +71,11 @@
   // torso and neck
   const body=c.createLinearGradient(-12,-7,12,17);body.addColorStop(0,'#ffffff55');body.addColorStop(.25,shirt);body.addColorStop(1,'#15172b');
   rr(c,-11,-7,22,25,7,body,'#ffffffa0');
-  if(eq.outfit==='o12'){c.save();c.beginPath();c.roundRect(-10,-6,20,23,6);c.clip();c.fillStyle='#c13b42';c.fillRect(-11,-7,22,25);for(let xx=-10,col=0;xx<11;xx+=7,col++)for(let yy=-6,row=0;yy<19;yy+=7,row++)if((col+row)%2===0){c.fillStyle='#17191e';c.fillRect(xx,yy,4,4)}c.strokeStyle='#f4e4d7';c.lineWidth=1.15;c.beginPath();c.moveTo(0,-5);c.lineTo(0,17);c.moveTo(-3,-6);c.lineTo(0,-1);c.lineTo(3,-6);c.stroke();for(const yy of [1,7,13]){c.beginPath();c.arc(0,yy,0.65,0,Math.PI*2);c.fillStyle='#fff0dc';c.fill()}c.restore()}
+  if(eq.outfit==='o12'){c.save();c.beginPath();c.roundRect(-10,-6,20,23,6);c.clip();c.fillStyle='#c13b42';c.fillRect(-11,-7,22,25);for(let xx=-10,col=0;xx<11;xx+=7,col++)for(let yy=-6,row=0;yy<19;yy+=7,row++)if((col+row)%2===0){c.fillStyle='#17191e';c.fillRect(xx,yy,4,4)}c.strokeStyle='#f3d9cc';c.lineWidth=.65;for(let yy=-3;yy<18;yy+=7){c.beginPath();c.moveTo(-10,yy);c.lineTo(10,yy);c.stroke()}c.strokeStyle='#f4e4d7';c.lineWidth=1.15;c.beginPath();c.moveTo(0,-5);c.lineTo(0,17);c.moveTo(-3,-6);c.lineTo(0,-1);c.lineTo(3,-6);c.stroke();for(const yy of [1,7,13]){c.beginPath();c.arc(0,yy,0.65,0,Math.PI*2);c.fillStyle='#fff0dc';c.fill()}c.restore()}
   c.fillStyle='#ffffff30';rr(c,-7,-4,4,17,2,'#ffffff2c');
   c.strokeStyle='#ffffff55';c.lineWidth=1;c.beginPath();c.moveTo(-7,1);c.lineTo(7,1);c.stroke();
   if(eq.outfit==='o10'){c.save();c.strokeStyle='#b8ffc8';c.lineWidth=1.1;c.beginPath();c.moveTo(-8,1);c.lineTo(8,1);c.moveTo(-9,7);c.lineTo(9,7);c.moveTo(-8,13);c.lineTo(8,13);c.stroke();c.fillStyle='#153e29';c.fillRect(2,-4,7,8);c.fillStyle='#43d36a';c.fillRect(3,-3,5,6);c.fillStyle='#123d29';c.fillRect(3,-3,2,2);c.fillRect(6,-3,2,2);c.fillRect(5,-1,2,2);c.fillRect(4,1,2,2);c.fillRect(6,1,2,2);c.fillStyle='#80512f';c.fillRect(-9,8,7,7);c.fillStyle='#45bf4c';c.fillRect(-9,8,7,1.5);c.fillStyle='#d2a06c';c.fillRect(-7,11,2,2);c.fillRect(-4,13,2,2);c.restore()}
+  if(eq.outfit==='o16'){c.fillStyle='#ffe8a6';c.beginPath();c.moveTo(-7,-6);c.lineTo(0,1);c.lineTo(-2,-7);c.closePath();c.fill();c.beginPath();c.moveTo(7,-6);c.lineTo(0,1);c.lineTo(2,-7);c.closePath();c.fill();c.strokeStyle='#ffe8a6';c.lineWidth=1;c.beginPath();c.moveTo(0,1);c.lineTo(0,16);c.stroke();for(const yy of [3,8,13]){c.beginPath();c.arc(0,yy,0.7,0,Math.PI*2);c.fillStyle='#fff2bd';c.fill()}}
   const neck=c.createLinearGradient(-3,-17,3,-7);neck.addColorStop(0,skin);neck.addColorStop(1,'#9b6348');c.fillStyle=neck;rr(c,-3,-16,6,11,2,neck);
   // swinging arms, upper sleeves plus forearms
   const arm=(side,amount)=>{c.save();c.translate(side*9,-3);c.rotate(amount);const sleeve=c.createLinearGradient(-3,0,3,15);sleeve.addColorStop(0,shirt);sleeve.addColorStop(1,'#20253b');c.strokeStyle=sleeve;c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(0,0);c.lineTo(side*2,9);c.stroke();c.strokeStyle=skin;c.lineWidth=5;c.beginPath();c.moveTo(side*2,9);c.lineTo(side*(4+Math.max(0,amount)*2),17);c.stroke();c.fillStyle=skin;c.beginPath();c.arc(side*(4+Math.max(0,amount)*2),17,2.7,0,Math.PI*2);c.fill();c.restore()};
@@ -95,8 +96,8 @@
   c.strokeStyle='#8c4550';c.lineWidth=1.35;c.beginPath();c.arc(0,-18.5,3.3,.15,Math.PI-.15);c.stroke();
   // little outfit emblem / personal items
   if(eq.outfit==='o11'){c.textAlign='center';c.font='900 3.8px system-ui';c.fillStyle='#423326';c.fillText('Kvizoriya',0,1);c.font='900 5px system-ui';c.fillStyle='#d47a58';c.fillText('×',0,6);c.font='900 4px system-ui';c.fillStyle='#467e80';c.fillText('Mindo',0,11)}
-  else if(eq.outfit==='o12'){c.strokeStyle='#f2d8ca';c.lineWidth=1.1;c.beginPath();c.moveTo(-7,-3);c.lineTo(7,-3);c.stroke();c.fillStyle='#f6eadb';c.fillRect(6,-2,3,7);c.strokeStyle='#f6eadb';c.lineWidth=1;c.beginPath();c.moveTo(-9,8);c.lineTo(-5,10);c.moveTo(9,8);c.lineTo(5,10);c.stroke()}
-  else if(out&&eq.outfit!=='o10'){c.font='11px system-ui';c.textAlign='center';c.fillText(out.e||'★',0,7)}
+  else if(eq.outfit==='o12'){c.strokeStyle='#f2d8ca';c.lineWidth=1.2;c.beginPath();c.moveTo(-7,-3);c.lineTo(7,-3);c.stroke();c.fillStyle='#f6eadb';c.fillRect(6,-2,3,7);c.strokeStyle='#f6eadb';c.lineWidth=1.2;c.beginPath();c.moveTo(-9,8);c.lineTo(-5,10);c.moveTo(9,8);c.lineTo(5,10);c.stroke();c.fillStyle='#ffd76a';c.beginPath();c.arc(5,5,1.35,0,Math.PI*2);c.fill();c.strokeStyle='#fff0dc';c.lineWidth=.8;c.beginPath();c.moveTo(5,3.2);c.lineTo(5,6.8);c.moveTo(3.2,5);c.lineTo(6.8,5);c.stroke()}
+  else if(eq.outfit!=='o16'&&out&&eq.outfit!=='o10'){c.font='11px system-ui';c.textAlign='center';c.fillText(out.e||'★',0,7)}
   if(face){c.font='13px system-ui';c.textAlign='center';c.fillText(face.e||'',0,-18)}
   if(hat){c.font='17px system-ui';c.textAlign='center';c.fillText(hat.e||'🎩',0,-34)}
   if(pet){c.save();c.translate(17,11+Math.sin(t/130)*2);c.fillStyle='#0005';c.beginPath();c.ellipse(0,8,8,2.5,0,0,Math.PI*2);c.fill();c.font='17px system-ui';c.textAlign='center';c.fillText(pet.e||'🐾',0,5);c.restore()}
