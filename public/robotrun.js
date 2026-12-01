@@ -37,7 +37,7 @@
  let state=null,canvas=null,host=false,opts={},raf=0,sendTimer=0,moveDebounce=0,lastMoveSend=0,lastStatePerf=0,dir={x:0,y:0},keys=new Set(),joy=null,downId=null,lastSent='',renderPositions=new Map();
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const item=(id)=>id&&opts.shop&&opts.shop.find(x=>x.id===id);
- const colorFrom=(id,palette)=>{if(!id)return palette[0];let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;return palette[h%palette.length]};
+ const colorFrom=(id,palette)=>{if(!id)return palette[0];if(id==='o10')return '#25b957';let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;return palette[h%palette.length]};
  function rr(ctx,x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
  function drawRobot(c,x,y,scale,t){c.save();c.translate(x,y);c.scale(scale,scale);
   c.globalAlpha=.25;c.fillStyle='#000';c.beginPath();c.ellipse(0,35,43,12,0,0,Math.PI*2);c.fill();c.globalAlpha=1;
@@ -72,6 +72,7 @@
   rr(c,-11,-7,22,25,7,body,'#ffffffa0');
   c.fillStyle='#ffffff30';rr(c,-7,-4,4,17,2,'#ffffff2c');
   c.strokeStyle='#ffffff55';c.lineWidth=1;c.beginPath();c.moveTo(-7,1);c.lineTo(7,1);c.stroke();
+  if(eq.outfit==='o10'){c.save();c.strokeStyle='#b8ffc8';c.lineWidth=1.1;c.beginPath();c.moveTo(-8,1);c.lineTo(8,1);c.moveTo(-9,7);c.lineTo(9,7);c.moveTo(-8,13);c.lineTo(8,13);c.stroke();c.fillStyle='#153e29';c.fillRect(2,-4,7,8);c.fillStyle='#43d36a';c.fillRect(3,-3,5,6);c.fillStyle='#123d29';c.fillRect(3,-3,2,2);c.fillRect(6,-3,2,2);c.fillRect(5,-1,2,2);c.fillRect(4,1,2,2);c.fillRect(6,1,2,2);c.fillStyle='#80512f';c.fillRect(-9,8,7,7);c.fillStyle='#45bf4c';c.fillRect(-9,8,7,1.5);c.fillStyle='#d2a06c';c.fillRect(-7,11,2,2);c.fillRect(-4,13,2,2);c.restore()}
   const neck=c.createLinearGradient(-3,-17,3,-7);neck.addColorStop(0,skin);neck.addColorStop(1,'#9b6348');c.fillStyle=neck;rr(c,-3,-16,6,11,2,neck);
   // swinging arms, upper sleeves plus forearms
   const arm=(side,amount)=>{c.save();c.translate(side*9,-3);c.rotate(amount);const sleeve=c.createLinearGradient(-3,0,3,15);sleeve.addColorStop(0,shirt);sleeve.addColorStop(1,'#20253b');c.strokeStyle=sleeve;c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(0,0);c.lineTo(side*2,9);c.stroke();c.strokeStyle=skin;c.lineWidth=5;c.beginPath();c.moveTo(side*2,9);c.lineTo(side*(4+Math.max(0,amount)*2),17);c.stroke();c.fillStyle=skin;c.beginPath();c.arc(side*(4+Math.max(0,amount)*2),17,2.7,0,Math.PI*2);c.fill();c.restore()};
@@ -91,7 +92,7 @@
   c.fillStyle='#fff';c.beginPath();c.arc(-4.4,-22.8,.45,0,Math.PI*2);c.arc(3.6,-22.8,.45,0,Math.PI*2);c.fill();
   c.strokeStyle='#8c4550';c.lineWidth=1.35;c.beginPath();c.arc(0,-18.5,3.3,.15,Math.PI-.15);c.stroke();
   // little outfit emblem / personal items
-  if(out){c.font='11px system-ui';c.textAlign='center';c.fillText(out.e||'★',0,7)}
+  if(out&&eq.outfit!=='o10'){c.font='11px system-ui';c.textAlign='center';c.fillText(out.e||'★',0,7)}
   if(face){c.font='13px system-ui';c.textAlign='center';c.fillText(face.e||'',0,-18)}
   if(hat){c.font='17px system-ui';c.textAlign='center';c.fillText(hat.e||'🎩',0,-34)}
   if(pet){c.save();c.translate(17,11+Math.sin(t/130)*2);c.fillStyle='#0005';c.beginPath();c.ellipse(0,8,8,2.5,0,0,Math.PI*2);c.fill();c.font='17px system-ui';c.textAlign='center';c.fillText(pet.e||'🐾',0,5);c.restore()}
