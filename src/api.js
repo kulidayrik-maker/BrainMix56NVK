@@ -19,6 +19,7 @@ async function ck(env,req){const [b,s]=(req.headers.get('authorization')||'').sl
 const LGS=['de','es'];
 const GOLD_DRAGON={id:'p8',s:'pet',e:'🐉',n:'Золотий дракон',p:1000,v:18};
 const SANTA_SHOP=[{id:'f6',s:'face',e:'🧔🏻',n:'Борода Діда Мороза',p:90,v:21},{id:'santa_suit',s:'outfit',e:'🎅',n:'Костюм Діда Мороза',p:180,v:21}];
+const SANTA_LIMITED=[{id:'winter_cape',s:'outfit',e:'🧥',n:'Святковий плащ Північного сяйва',p:0,v:22,limited:true},{id:'a12',s:'aura',e:'🌌',n:'Аура Полярного сяйва',p:0,v:22,limited:true}];
 const WINTER_START='2026-11-30',WINTER_END='2026-12-31';
 const localDay=(date=new Date())=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date),v=Object.fromEntries(p.map(x=>[x.type,x.value]));return `${v.year}-${v.month}-${v.day}`};
 const shiftDay=(day,n)=>{const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
@@ -90,6 +91,7 @@ export async function onRequest({request:req,env,params}){
   db.shop=db.shop.filter(x=>x.id===GOLD_DRAGON.id||!/крол|rabbit/i.test(String(x.n||''))).filter((x,i)=>i===db.shop.findIndex(y=>y.id===x.id));db.sv=18;await sv()
  }
  if((db.sv||0)<21){for(const it of SANTA_SHOP)if(!db.shop.some(x=>x.id===it.id))db.shop.push(it);db.sv=21;await sv()}
+ if((db.sv||0)<22){for(const it of SANTA_LIMITED){const i=db.shop.findIndex(x=>x.id===it.id);if(i<0)db.shop.push(it);else db.shop[i]=it}db.sv=22;await sv()}
  const gu=async n=>{const u=JSON.parse(await K.get('u:'+n)||'null');if(u&&(typeof u.eq!=='object'||!u.eq))u.eq={};return u},su=(n,u)=>K.put('u:'+n,JSON.stringify(u));
  const pub=u=>({nick:u.nick,coins:u.coins,xp:u.xp,own:u.own,eq:u.eq,st:u.st,lang:u.lang,br:Math.max(0,3-(u.bd&&u.bd.d===td()?u.bd.n:0)),bc:u.bc||[],sk:skv(u),dq:dqv(u)});
  const can=s=>A&&A.r==='t'&&(A.s==='admin'||A.s===s),adm=A&&A.r==='t'&&A.s==='admin';
@@ -212,6 +214,7 @@ export async function onRequest({request:req,env,params}){
   if(path==='buy'){
    const it=db.shop.find(x=>x.id===body.id);
    if(!it)return E('Немає такого товару');
+   if(it.limited&&!u.own.includes(it.id))return E('Цю святкову нагороду можна отримати лише в календарі Діда Мороза');
    if(!Number.isSafeInteger(it.p)||it.p<0)return E('Цей товар має некоректну ціну');
    if(!u.own.includes(it.id)){if(u.coins<it.p)return E('Не вистачає монет');u.coins-=it.p;u.own.push(it.id)}
    if(u.eq[it.s]===it.id)delete u.eq[it.s];else u.eq[it.s]=it.id;sync(u);await su(u.nick,u);await sl();return J({me:pub(u)});}
@@ -298,6 +301,7 @@ export async function onRequest({request:req,env,params}){
    const price=Number(x.p);if(!Number.isSafeInteger(price)||price<0||price>1000000)return E('Ціна має бути від 0 до 1 000 000 монет');
    ids.add(x.id);items.push({...x,id:x.id,s:x.s,e:String(x.e||'🎁').slice(0,16),n:String(x.n||'Новий товар').trim().slice(0,60),p:price})
   }
+  for(const it of SANTA_LIMITED)if(!ids.has(it.id))items.push(it);
   db.shop=items;await sv();return J({ok:1});}
  if(path==='coins'){const u=await gu(nick);if(!u)return E('Немає такого учня');
   const delta=Number(body.delta);if(!Number.isFinite(delta))return E('Введи коректну кількість монет');
