@@ -282,6 +282,20 @@ export async function onRequest({request:req,env,params}){
   return E('?');
  }
  // ===== вчитель =====
+ if(path==='live-sets'){
+  const subject=String(body.subject||new URL(req.url).searchParams.get('subject')||'');
+  if(!SUBJ.includes(subject)||!can(subject))return J({err:'Це не твій предмет'},403);
+  const key='liveq:'+subject,sets=JSON.parse(await K.get(key)||'[]');
+  if(body.action==='delete'){const next=sets.filter(x=>x.id!==String(body.id));await K.put(key,JSON.stringify(next));return J({sets:next})}
+  if(body.action==='save'){
+   const title=String(body.title||'').trim().slice(0,60);if(!title)return E('Вкажи назву теми уроку');
+   const cleaned=cleanQs(body.qs);if(cleaned.err)return E(cleaned.err);
+   const id=String(body.id||'');const item={id:id||'lq'+Date.now(),title,qs:cleaned.qs,updated:Date.now()};
+   const i=sets.findIndex(x=>x.id===id);if(i>=0)sets[i]=item;else{if(sets.length>=100)return E('Максимум 100 збережених наборів');sets.unshift(item)}
+   await K.put(key,JSON.stringify(sets));return J({sets})
+  }
+  return J({sets});
+ }
  if(path==='saveq'){
   if(!SUBJ.includes(body.subject)||!can(body.subject))return J({err:'Це не твій предмет'},403);
   const cleaned=cleanLevels(body.levels);if(cleaned.err)return E(cleaned.err);
