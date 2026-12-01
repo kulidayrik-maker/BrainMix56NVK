@@ -21,6 +21,8 @@ const GOLD_DRAGON={id:'p8',s:'pet',e:'🐉',n:'Золотий дракон',p:10
 const SANTA_SHOP=[{id:'f6',s:'face',e:'🧔🏻',n:'Борода Діда Мороза',p:90,v:21},{id:'santa_suit',s:'outfit',e:'🎅',n:'Костюм Діда Мороза',p:180,v:21}];
 const SANTA_LIMITED=[{id:'winter_cape',s:'outfit',e:'🧥',n:'Святковий плащ Північного сяйва',p:0,v:22,limited:true},{id:'a12',s:'aura',e:'🌌',n:'Аура Полярного сяйва',p:0,v:22,limited:true}];
 const MINECRAFT_SHOP={id:'o10',s:'outfit',e:'🧥',n:'Пуховик «Кріпер і земля»',p:160,v:23};
+const SINGING_MONSTERS_SHOP=[{id:'p9',s:'pet',e:'🐸🎶',n:'Співочий монстрик',p:180,v:24},{id:'a13',s:'aura',e:'🎼',n:'Мелодія острова',p:140,v:24}];
+const PROMO_CODES={MINDOOPENING:{coins:120,title:'Промокод MINDOOPENING'}};
 const WINTER_START='2026-11-30',WINTER_END='2026-12-31';
 const localDay=(date=new Date())=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date),v=Object.fromEntries(p.map(x=>[x.type,x.value]));return `${v.year}-${v.month}-${v.day}`};
 const shiftDay=(day,n)=>{const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
@@ -94,6 +96,7 @@ export async function onRequest({request:req,env,params}){
  if((db.sv||0)<21){for(const it of SANTA_SHOP)if(!db.shop.some(x=>x.id===it.id))db.shop.push(it);db.sv=21;await sv()}
  if((db.sv||0)<22){for(const it of SANTA_LIMITED){const i=db.shop.findIndex(x=>x.id===it.id);if(i<0)db.shop.push(it);else db.shop[i]=it}db.sv=22;await sv()}
  if((db.sv||0)<23){const i=db.shop.findIndex(x=>x.id===MINECRAFT_SHOP.id);if(i<0)db.shop.push(MINECRAFT_SHOP);else db.shop[i]=MINECRAFT_SHOP;db.sv=23;await sv()}
+ if((db.sv||0)<24){for(const it of SINGING_MONSTERS_SHOP){const i=db.shop.findIndex(x=>x.id===it.id);if(i<0)db.shop.push(it);else db.shop[i]=it}db.sv=24;await sv()}
  const gu=async n=>{const u=JSON.parse(await K.get('u:'+n)||'null');if(u&&(typeof u.eq!=='object'||!u.eq))u.eq={};return u},su=(n,u)=>K.put('u:'+n,JSON.stringify(u));
  const pub=u=>({nick:u.nick,coins:u.coins,xp:u.xp,own:u.own,eq:u.eq,st:u.st,lang:u.lang,br:Math.max(0,3-(u.bd&&u.bd.d===td()?u.bd.n:0)),wheelReady:u.wd!==td(),bc:u.bc||[],sk:skv(u),dq:dqv(u)});
  const can=s=>A&&A.r==='t'&&(A.s==='admin'||A.s===s),adm=A&&A.r==='t'&&A.s==='admin';
@@ -220,6 +223,12 @@ export async function onRequest({request:req,env,params}){
    if(!Number.isSafeInteger(it.p)||it.p<0)return E('Цей товар має некоректну ціну');
    if(!u.own.includes(it.id)){if(u.coins<it.p)return E('Не вистачає мідкоїнів');u.coins-=it.p;u.own.push(it.id)}
    if(u.eq[it.s]===it.id)delete u.eq[it.s];else u.eq[it.s]=it.id;sync(u);await su(u.nick,u);await sl();return J({me:pub(u)});}
+  if(path==='promo'){
+   const code=String(body.code||'').trim().toUpperCase().replace(/[^A-Z0-9_-]/g,'').slice(0,32),prize=PROMO_CODES[code];
+   if(!prize)return E('Промокод не знайдено');u.promos=Array.isArray(u.promos)?u.promos:[];
+   if(u.promos.includes(code))return E('Ти вже використав(ла) цей промокод');
+   const gain=coinGain(u,prize.coins);u.promos.push(code);u.coins+=gain;sync(u);await su(u.nick,u);await sl();return J({gain,title:prize.title,me:pub(u)});
+  }
   if(path==='wheel'){const d=td();if(u.wd===d)return E('Сьогодні вже крутив(ла) — приходь завтра!');
    const P=[5,10,15,20,30,50,10,5],k=Math.floor(Math.random()*P.length),gain=coinGain(u,P[k]);u.wd=d;u.coins+=gain;u.xp+=P[k];sync(u);await su(u.nick,u);await sl();return J({k,gain,me:pub(u)});}
   if(path==='bossfight'){
