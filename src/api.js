@@ -111,7 +111,7 @@ export async function onRequest({request:req,env,params}){
  if(path==='reg'){
   if(nick.length<2||String(body.pass||'').length<4)return E('Нік ≥2, пароль ≥4 символи');
   if(await gu(nick))return E('Цей нік уже зайнятий');
-  const u={nick,h:await sha(nick+body.pass),coins:20,xp:0,own:[],eq:'',st:{}};
+  const u={nick,h:await sha(nick+body.pass),coins:120,xp:0,own:[],eq:'',st:{}};
   await su(nick,u);sync(u);await sl();return J({tok:await mk(env,{r:'s',n:nick}),me:pub(u)});}
  if(path==='login'){const u=await gu(nick);
   if(!u||u.h!==await sha(nick+body.pass))return E('Невірний нік або пароль');
@@ -218,7 +218,7 @@ export async function onRequest({request:req,env,params}){
    if(!it)return E('Немає такого товару');
    if(it.limited&&!u.own.includes(it.id))return E('Цю святкову нагороду можна отримати лише в календарі Діда Мороза');
    if(!Number.isSafeInteger(it.p)||it.p<0)return E('Цей товар має некоректну ціну');
-   if(!u.own.includes(it.id)){if(u.coins<it.p)return E('Не вистачає монет');u.coins-=it.p;u.own.push(it.id)}
+   if(!u.own.includes(it.id)){if(u.coins<it.p)return E('Не вистачає мідкоїнів');u.coins-=it.p;u.own.push(it.id)}
    if(u.eq[it.s]===it.id)delete u.eq[it.s];else u.eq[it.s]=it.id;sync(u);await su(u.nick,u);await sl();return J({me:pub(u)});}
   if(path==='wheel'){const d=td();if(u.wd===d)return E('Сьогодні вже крутив(ла) — приходь завтра!');
    const P=[5,10,15,20,30,50,10,5],k=Math.floor(Math.random()*P.length),gain=coinGain(u,P[k]);u.wd=d;u.coins+=gain;u.xp+=P[k];sync(u);await su(u.nick,u);await sl();return J({k,gain,me:pub(u)});}
@@ -295,18 +295,28 @@ export async function onRequest({request:req,env,params}){
   const top=Object.entries(ms).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,n])=>({s:k.split('|')[0],q:k.slice(k.indexOf('|')+1),n}));
   return J({rows,top});}
  if(!adm)return J({err:'Тільки класний керівник'},403);
+ if(path==='users'){
+  const users=[];let cursor;
+  do{
+   const page=await K.list({prefix:'u:',limit:1000,...(cursor?{cursor}:{})});
+   for(const key of page.keys){const u=JSON.parse(await K.get(key.name)||'null');if(u)users.push({n:u.nick,c:Number(u.coins)||0})}
+   cursor=page.list_complete?undefined:page.cursor;
+  }while(cursor);
+  users.sort((a,b)=>a.n.localeCompare(b.n,'uk',{sensitivity:'base'}));
+  return J({users});
+ }
  if(path==='shop'){
   if(!Array.isArray(body.items)||body.items.length>300)return E('Некоректний список товарів');
   const slots=new Set(['hat','face','outfit','pet','bg','anim','aura']),ids=new Set(),items=[];
   for(const x of body.items){
    if(!x||typeof x!=='object'||!slots.has(x.s)||typeof x.id!=='string'||! /^[\w-]{1,40}$/.test(x.id)||ids.has(x.id))return E('Перевір категорію та унікальний код кожного товару');
-   const price=Number(x.p);if(!Number.isSafeInteger(price)||price<0||price>1000000)return E('Ціна має бути від 0 до 1 000 000 монет');
+   const price=Number(x.p);if(!Number.isSafeInteger(price)||price<0||price>1000000)return E('Ціна має бути від 0 до 1 000 000 мідкоїнів');
    ids.add(x.id);items.push({...x,id:x.id,s:x.s,e:String(x.e||'🎁').slice(0,16),n:String(x.n||'Новий товар').trim().slice(0,60),p:price})
   }
   for(const it of SANTA_LIMITED)if(!ids.has(it.id))items.push(it);
   db.shop=items;await sv();return J({ok:1});}
  if(path==='coins'){const u=await gu(nick);if(!u)return E('Немає такого учня');
-  const delta=Number(body.delta);if(!Number.isFinite(delta))return E('Введи коректну кількість монет');
+  const delta=Number(body.delta);if(!Number.isFinite(delta))return E('Введи коректну кількість мідкоїнів');
   u.coins=Math.max(0,Math.min(1000000000,u.coins+Math.trunc(delta)));sync(u);await su(nick,u);await sl();return J({ok:1,coins:u.coins});}
  if(path==='deluser'){delete lb[nick];await K.delete('u:'+nick);await sl();return J({ok:1});}
  return E('?');
