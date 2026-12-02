@@ -35,6 +35,18 @@ const HERO_STYLE_DROP=[
  {id:'x7',s:'anim',e:'💫',n:'Зоряний танок',p:120,v:27},
  {id:'x8',s:'anim',e:'🪩',n:'Диско-рух',p:130,v:27}
 ];
+const WINTER_DROP=[
+ {id:'o17',s:'outfit',e:'🧥',n:'Пуховик «Зимовий дослідник»',p:190,v:29,winter:true},
+ {id:'f7',s:'face',e:'🧣',n:'Шарф «Сніжинка»',p:65,v:29,winter:true},
+ {id:'h9',s:'hat',e:'🧢',n:'Тепла шапка «Сніжок»',p:75,v:29,winter:true},
+ {id:'o18',s:'outfit',e:'⛄',n:'Костюм «Сніговичок»',p:220,v:29,winter:true},
+ {id:'o19',s:'outfit',e:'🌌',n:'Куртка «Полярне сяйво»',p:200,v:29,winter:true},
+ {id:'o20',s:'outfit',e:'🥾',n:'Черевики «Сліди на снігу»',p:80,v:29,winter:true},
+ {id:'gl1',s:'gloves',e:'🧤',n:'Рукавички «Теплі лапки»',p:60,v:29,winter:true},
+ {id:'a17',s:'aura',e:'❄️',n:'Аура «Сніговий вихор»',p:160,v:29,winter:true},
+ {id:'p10',s:'pet',e:'🐻‍❄️',n:'Ведмежа Полюс',p:240,v:29,winter:true},
+ {id:'x9',s:'anim',e:'❄️',n:'Танець сніжинок',p:140,v:29,winter:true}
+];
 const PROMO_CODES={MINDOOPENING:{coins:120,title:'Промокод MINDOOPENING'}};
 const WINTER_START='2026-11-30',WINTER_END='2026-12-31';
 const localDay=(date=new Date())=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date),v=Object.fromEntries(p.map(x=>[x.type,x.value]));return `${v.year}-${v.month}-${v.day}`};
@@ -114,6 +126,7 @@ export async function onRequest({request:req,env,params}){
  if((db.sv||0)<26){const i=db.shop.findIndex(x=>x.id===WINTER_PLAID_PAJAMAS.id);if(i<0)db.shop.push(WINTER_PLAID_PAJAMAS);else db.shop[i]=WINTER_PLAID_PAJAMAS;db.sv=26;await sv()}
  if((db.sv||0)<27){for(const it of HERO_STYLE_DROP){const i=db.shop.findIndex(x=>x.id===it.id);if(i<0)db.shop.push(it);else db.shop[i]=it}db.sv=27;await sv()}
  if((db.sv||0)<28){const i=db.shop.findIndex(x=>x.id===ORANGE_HOLIDAY_SHIRT.id);if(i<0)db.shop.push(ORANGE_HOLIDAY_SHIRT);else db.shop[i]=ORANGE_HOLIDAY_SHIRT;db.sv=28;await sv()}
+ if((db.sv||0)<30){for(const it of WINTER_DROP){const i=db.shop.findIndex(x=>x.id===it.id);if(i<0)db.shop.push(it);else db.shop[i]=it}db.sv=30;await sv()}
  const gu=async n=>{const u=JSON.parse(await K.get('u:'+n)||'null');if(u&&(typeof u.eq!=='object'||!u.eq))u.eq={};return u},su=(n,u)=>K.put('u:'+n,JSON.stringify(u));
  const pub=u=>({nick:u.nick,coins:u.coins,xp:u.xp,own:u.own,eq:u.eq,st:u.st,lang:u.lang,br:Math.max(0,3-(u.bd&&u.bd.d===td()?u.bd.n:0)),wheelReady:u.wd!==td(),bc:u.bc||[],sk:skv(u),dq:dqv(u)});
  const can=s=>A&&A.r==='t'&&(A.s==='admin'||A.s===s),adm=A&&A.r==='t'&&A.s==='admin';
@@ -358,7 +371,7 @@ export async function onRequest({request:req,env,params}){
  }
  if(path==='shop'){
   if(!Array.isArray(body.items)||body.items.length>300)return E('Некоректний список товарів');
-  const slots=new Set(['hat','face','outfit','pet','bg','anim','aura']),ids=new Set(),items=[];
+  const slots=new Set(['hat','face','outfit','pet','bg','anim','aura','gloves']),ids=new Set(),items=[];
   for(const x of body.items){
    if(!x||typeof x!=='object'||!slots.has(x.s)||typeof x.id!=='string'||! /^[\w-]{1,40}$/.test(x.id)||ids.has(x.id))return E('Перевір категорію та унікальний код кожного товару');
    const price=Number(x.p);if(!Number.isSafeInteger(price)||price<0||price>1000000)return E('Ціна має бути від 0 до 1 000 000 мідкоїнів');
