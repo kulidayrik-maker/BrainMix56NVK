@@ -47,6 +47,7 @@ const WINTER_DROP=[
  {id:'p10',s:'pet',e:'🐻‍❄️',n:'Ведмежа Полюс',p:240,v:29,winter:true},
  {id:'x9',s:'anim',e:'❄️',n:'Танець сніжинок',p:140,v:29,winter:true}
 ];
+const SIX_SEVEN_ANIM={id:'x10',s:'anim',e:'🙌',n:'Жест «6–7»',p:167,v:31};
 const PROMO_CODES={MINDOOPENING:{coins:120,title:'Промокод MINDOOPENING'}};
 const WINTER_START='2026-11-30',WINTER_END='2026-12-31';
 const localDay=(date=new Date())=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date),v=Object.fromEntries(p.map(x=>[x.type,x.value]));return `${v.year}-${v.month}-${v.day}`};
@@ -127,6 +128,7 @@ export async function onRequest({request:req,env,params}){
  if((db.sv||0)<27){for(const it of HERO_STYLE_DROP){const i=db.shop.findIndex(x=>x.id===it.id);if(i<0)db.shop.push(it);else db.shop[i]=it}db.sv=27;await sv()}
  if((db.sv||0)<28){const i=db.shop.findIndex(x=>x.id===ORANGE_HOLIDAY_SHIRT.id);if(i<0)db.shop.push(ORANGE_HOLIDAY_SHIRT);else db.shop[i]=ORANGE_HOLIDAY_SHIRT;db.sv=28;await sv()}
  if((db.sv||0)<30){for(const it of WINTER_DROP){const i=db.shop.findIndex(x=>x.id===it.id);if(i<0)db.shop.push(it);else db.shop[i]=it}db.sv=30;await sv()}
+ if((db.sv||0)<31){const i=db.shop.findIndex(x=>x.id===SIX_SEVEN_ANIM.id);if(i<0)db.shop.push(SIX_SEVEN_ANIM);else db.shop[i]=SIX_SEVEN_ANIM;db.sv=31;await sv()}
  const gu=async n=>{const u=JSON.parse(await K.get('u:'+n)||'null');if(u&&(typeof u.eq!=='object'||!u.eq))u.eq={};return u},su=(n,u)=>K.put('u:'+n,JSON.stringify(u));
  const pub=u=>({nick:u.nick,coins:u.coins,xp:u.xp,own:u.own,eq:u.eq,st:u.st,lang:u.lang,br:Math.max(0,3-(u.bd&&u.bd.d===td()?u.bd.n:0)),wheelReady:u.wd!==td(),bc:u.bc||[],sk:skv(u),dq:dqv(u)});
  const can=s=>A&&A.r==='t'&&(A.s==='admin'||A.s===s),adm=A&&A.r==='t'&&A.s==='admin';
