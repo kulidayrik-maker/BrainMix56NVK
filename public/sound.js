@@ -10,6 +10,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #snd{position:fixed;left:12px;bottom:12px;z-index:9;display:flex;gap:8px}#snd button{width:42px;height:42px;border-radius:50%;border:1px solid #ffffff2a;background:#0a0f20cc;backdrop-filter:blur(8px);color:#fff;font-size:19px;cursor:pointer}#snd button.off{opacity:.45}
 </style>`);
 window.FX=(()=>{
+ const bg=new Audio('/serene-echoes.mp3'),clickAudio=new Audio('/button-click.mp3');bg.loop=true;bg.preload='auto';bg.volume=.22;clickAudio.preload='auto';clickAudio.volume=.32;
  let C,mg,mb,noise,on=localStorage.bmS!=='0',mus=localStorage.bmM!=='0',relaxOn=localStorage.bmRelax==='1',cur=false,timer,step=0,nxt=0;
  const N=s=>261.63*2**(s/12);
  const ctx=()=>{try{if(!C){C=new(window.AudioContext||window.webkitAudioContext)();mg=C.createGain();mg.gain.value=.9;mg.connect(C.destination);mb=C.createGain();mb.gain.value=.55;mb.connect(mg);
@@ -45,8 +46,8 @@ window.FX=(()=>{
  const fxe=(cls,txt,x,y)=>{const s=document.createElement('span');s.className=cls;s.textContent=txt;s.style.left=x+'px';s.style.top=y+'px';document.body.append(s);setTimeout(()=>s.remove(),1200)};
  const mid=el=>{const r=(el||document.body).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
  const F={
-  snd(k){if(!on)return;const c=ctx();if(c&&SND[k])SND[k](c.currentTime)},
-  music(k){if(!on||!mus)k=false;else if(relaxOn)k='relax';if(k===cur)return;cur=k;clearInterval(timer);if(!k)return;const c=ctx();if(!c)return;step=0;nxt=c.currentTime+.05;timer=setInterval(sched,80)},
+  snd(k){if(!on)return;if(k==='click'){clickAudio.currentTime=0;clickAudio.play().catch(()=>{});return}const c=ctx();if(c&&SND[k])SND[k](c.currentTime)},
+  music(k){if(!on||!mus){cur=false;bg.pause();return}cur='ambient';bg.volume=relaxOn?.12:.22;if(bg.paused)bg.play().catch(()=>{})},
   shake(el){if(!el)return;el.classList.remove('shk');void el.offsetWidth;el.classList.add('shk')},
   float(txt,el){const[x,y]=mid(el);fxe('fly',txt,x,y)},
   burst(el){const[x,y]=mid(el);for(let i=0;i<16;i++){const d=document.createElement('span');d.className='bp';d.style.cssText=`left:${x}px;top:${y}px;background:hsl(${Math.random()*360} 90% 60%)`;document.body.append(d);
@@ -59,8 +60,8 @@ window.FX=(()=>{
  };
  const ui=()=>{const d=document.createElement('div');d.id='snd';d.innerHTML='<button id=s1 title="Звуки"></button><button id=s2 title="Музичний супровід"></button><button id=s3 title="Спокійна фонова музика" aria-label="Спокійна фонова музика">🌿</button>';document.body.append(d);
   const up=()=>{s1.textContent=on?'🔊':'🔇';s1.classList.toggle('off',!on);s2.textContent='🎵';s2.classList.toggle('off',!mus||!on);s3.classList.toggle('off',!relaxOn||!on||!mus)};up();
-  s1.onclick=()=>{on=!on;localStorage.bmS=on?'1':'0';if(!on)F.music(false);else if(relaxOn&&mus)F.music('relax');up();F.snd('click')};
-  s2.onclick=()=>{mus=!mus;localStorage.bmM=mus?'1':'0';if(!mus)F.music(false);else if(relaxOn)F.music('relax');up()};
-  s3.onclick=()=>{relaxOn=!relaxOn;localStorage.bmRelax=relaxOn?'1':'0';F.music(relaxOn?'relax':false);up()}};
+  s1.onclick=()=>{on=!on;localStorage.bmS=on?'1':'0';if(!on)F.music(false);else F.music('ambient');up();F.snd('click')};
+  s2.onclick=()=>{mus=!mus;localStorage.bmM=mus?'1':'0';if(!mus)F.music(false);else F.music('ambient');up()};
+  s3.onclick=()=>{relaxOn=!relaxOn;localStorage.bmRelax=relaxOn?'1':'0';if(mus&&on)bg.volume=relaxOn?.12:.22;up()}};
  document.addEventListener('click',e=>{ctx();if(e.target.closest('nav button,.btn,.tile,.mode,.it'))F.snd('click')},true);
- ui();return F})();
+ ui();document.addEventListener('pointerdown',()=>{if(on&&mus&&bg.paused)F.music('ambient')},{once:true});return F})();
