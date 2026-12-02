@@ -426,6 +426,46 @@ nav#nav button{border:0;border-bottom:6px solid #c9ccf3;background:#fff;color:#2
 .ans button,.ga>button{position:relative;min-height:92px;padding:18px 44px;border:0;border-bottom:7px solid var(--d,#bf2c3b);border-radius:20px;background:var(--c,#ff4b5c);color:#fff;font:900 clamp(16px,2.6vw,21px) Nunito,system-ui,sans-serif;text-align:center;text-shadow:0 2px 0 #0003;box-shadow:none;transition:transform .12s,opacity .2s,filter .12s}.ans button:nth-child(1),.ga>button.a0{--c:#ff4b5c;--d:#bf2c3b;background:#ff4b5c!important;border-color:#bf2c3b!important;color:#fff!important}.ans button:nth-child(2),.ga>button.a1{--c:#2d8cff;--d:#1b60c0;background:#2d8cff!important;border-color:#1b60c0!important;color:#fff!important}.ans button:nth-child(3),.ga>button.a2{--c:#ffb21e;--d:#c27d00;background:#ffb21e!important;border-color:#c27d00!important;color:#fff!important}.ans button:nth-child(4),.ga>button.a3{--c:#2ecc71;--d:#1c9c53;background:#2ecc71!important;border-color:#1c9c53!important;color:#fff!important}.ans button:hover:not(:disabled),.ga>button:hover:not(:disabled){transform:translateY(-3px);filter:brightness(1.04)}.ans button:active:not(:disabled),.ga>button:active:not(:disabled){transform:translateY(3px);border-bottom-width:3px}.ans button:disabled,.ga>button:disabled{cursor:default;opacity:.38}.ans button.ok{opacity:1;box-shadow:0 0 0 4px #fff,0 0 0 8px #1c9c53;transform:scale(1.02);z-index:1}.ans button.no{opacity:.42}
 .mode{border:0;border-bottom:6px solid #312568;border-radius:18px;box-shadow:none}.mode.on{outline:3px solid #ffc233;outline-offset:2px;box-shadow:0 8px 18px #24136b24}.mode:hover{transform:translateY(-3px)}
 @media(max-width:600px){nav#nav button{padding:10px 14px;font-size:14px}.btn{padding:11px 16px}.ans button,.ga>button{min-height:72px;padding:15px 20px}}
+/* Mindo UI polish — підключається ОСТАННІМ, перекриває старі шари стилів */
+.w{padding-bottom:130px}
+#inst{right:12px!important;bottom:12px!important;padding:9px 14px!important;font-size:13px!important}
+@media(max-width:600px){#inst{bottom:84px!important}}
+/* плитки предметів */
+.tile{transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s}
+.tile span.e{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:18px;background:#ffffff38;font-size:36px;text-shadow:none;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.tile:hover span.e{transform:rotate(-8deg) scale(1.14)}
+.tile:before{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:#ffffff26;pointer-events:none}
+/* кнопки рівнів */
+#v .lv>.btn{min-width:150px;padding:18px 22px;border-radius:18px;font-size:16px}
+#v .lv>.btn.p{border-bottom-color:#1c9c53}
+/* рейтинг: рядки-плашки та золото/срібло/бронза */
+#v table{border-collapse:separate;border-spacing:0 8px}
+#v td{padding:13px 12px;background:#eef0ff;color:#2b2466;border:0;font-weight:900}
+#v td:first-child{width:56px;text-align:center;font-size:22px;border-radius:14px 0 0 14px}
+#v td:last-child{border-radius:0 14px 14px 0}
+#v tr:nth-child(1) td{background:linear-gradient(90deg,#ffe58a,#fff3c4)}
+#v tr:nth-child(2) td{background:linear-gradient(90deg,#dfe4f2,#f1f3fa)}
+#v tr:nth-child(3) td{background:linear-gradient(90deg,#f5cfa6,#fbe6d0)}
+/* таймер, що червоніє */
+#tl.hot{background:#ff4b5c!important;color:#fff!important;border-bottom-color:#bf2c3b!important;animation:mkbeat .5s infinite alternate}
+@keyframes mkbeat{to{transform:scale(1.12)}}
+/* питання великим блоком */
+.ans+*,.card>h2{text-wrap:balance}
+/* талісман Mindo */
+.mk{width:150px;margin:0 auto -6px;animation:mkb 1.1s infinite alternate cubic-bezier(.5,0,.5,1)}
+.mk.sm{width:96px;margin:0;flex:none}.mk svg{width:100%;display:block;overflow:visible}
+@keyframes mkb{to{transform:translateY(-12px) rotate(3deg)}}
+.mk .bulb{animation:mkglow 1.2s infinite alternate}@keyframes mkglow{from{filter:drop-shadow(0 0 2px #fff6a8)}to{filter:drop-shadow(0 0 10px #ffe45c)}}
+.mk .eye{transform-box:fill-box;transform-origin:center;animation:mkblink 4s infinite}@keyframes mkblink{92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.mk .arm{transform-box:fill-box;transform-origin:20% 90%;animation:mkwave .5s infinite alternate ease-in-out}@keyframes mkwave{to{transform:rotate(-28deg)}}
+.home-intro.mkrow{display:flex;align-items:center;gap:18px}
+@media(prefers-reduced-motion:reduce){.mk,.mk *{animation:none!important}}
+
+.pill.fire{background:linear-gradient(135deg,#ffb21e,#ff5a3c)!important;color:#fff!important;border-bottom-color:#c23a1f!important;animation:mkpop .4s cubic-bezier(.3,1.8,.5,1)}
+@keyframes mkpop{from{transform:scale(.5)}}
+.ans button:before{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:22px;opacity:.55;text-shadow:none}
+.ans button:nth-child(1):before{content:"▲"}.ans button:nth-child(2):before{content:"◆"}.ans button:nth-child(3):before{content:"●"}.ans button:nth-child(4):before{content:"■"}
+.tp{height:10px;border-radius:8px;background:#0003;margin-top:10px;overflow:hidden}.tp i{display:block;height:100%;background:#fff;border-radius:8px;box-shadow:0 0 8px #fff8}
 </style></head><body><div class="snowfall" id="snowfall" aria-hidden="true"></div><div class="w">
 <header><div class="logo"><i>Mindo</i><small>5 клас · 2 семестр · НВК №56 м. Херсон</small></div><div id="hb"></div></header>
 <nav id="nav"></nav><main id="v"></main></div>
@@ -450,20 +490,20 @@ function langPick(){V(`<div class=card style="text-align:center;max-width:780px;
 function auth(){V(`<div class=hero><div class=hl>Mindo</div><p>Вчися · Грай · Перемагай 🚀</p></div><div class="card auth-card"><h1>Привіт! 👋</h1><p class=m>Увійди або створи героя — та отримай +120 мідкоїнів 🪙</p>${S.pin?'<div class=pill style="margin:8px 0">🎮 Тебе запросили до Live-гри — увійди, щоб приєднатися</div>':''}<input id=n placeholder="Нік (ім'я)" maxlength=16><input id=p type=password placeholder="Пароль (від 4 символів)"><div class=row style="margin-top:8px"><button class="btn p" onclick="ent('login')">Увійти</button><button class=btn onclick="ent('reg')">Реєстрація</button></div></div>`)}async function ent(k){try{const j=await api(k,{nick:$('#n').value,pass:$('#p').value},'');S.tok=j.tok;localStorage.bmT=j.tok;S.me=j.me;tst(k==='reg'?'Героя створено! +120 M стартових мідкоїнів':'Вітаємо, '+j.me.nick+'!');if(!(await autoJoin()))go('home')}catch(x){tst(x)}}
 function dailyChest(){return S.me.wheelReady===false?'':`<section class=welcome-chest><span class=welcome-chest-art>🎁</span><div><h2>Щоденний скарб</h2><p>Відкрий сундук і забери випадкову нагороду від 5 до 50 мідкоїнів.</p></div><button class="btn p" onclick="openDailyChest()">Відкрити сундук ✨</button></section>`}
 async function openDailyChest(){try{const j=await api('wheel');S.me=j.me;head();FX.snd('win');FX.rain('✨',18);tst(`У сундуку: +${j.gain} M`);home()}catch(x){tst(x)}}
-function home(){const subjects=mySubs();V(`<section class="card home-intro"><h1>Обери предмет</h1><p>Проходь рівні, збирай мідкоїни та піднімайся в рейтингу 🪙</p></section><div class=grid>${subjects.map((s,i)=>{const levels=S.d.q[s.id]||[],done=levels.reduce((n,_,j)=>n+(S.me.st[s.id+':'+j]?1:0),0);return `<button class=tile style="--h:${hue(i)};--i:${i}" onclick="lvls('${s.id}')"><span class=e>${s.e}</span><b>${e(s.n)}</b><span class=m style="font-size:12px">${done}/${levels.length} рівнів пройдено</span></button>`}).join('')}</div>${dailyChest()}${qcard()}`)}const QD=[['c10','🎯','Дай 10 правильних відповідей',10,d=>d.c,10],['m2','🎲','Зіграй у 2 різні режими',10,d=>d.m.length,2],['n3','🕹','Зіграй 3 рази',15,d=>d.n,3]];
+function home(){const subjects=mySubs();V(`<section class="card home-intro"><h1>Обери предмет</h1><p>Проходь рівні, збирай мідкоїни та піднімайся в рейтингу 🪙</p></section><div class=grid>${subjects.map((s,i)=>{const levels=S.d.q[s.id]||[],done=levels.reduce((n,_,j)=>n+(S.me.st[s.id+':'+j]?1:0),0);return `<button class=tile style="--h:${hue(i)};--i:${i}" onclick="lvls('${s.id}')"><span class=e>${s.e}</span><b>${e(s.n)}</b><span class=m style="font-size:12px">${done}/${levels.length} рівнів пройдено</span><div class=tp><i style="width:${levels.length?Math.min(100,done/levels.length*100):0}%"></i></div></button>`}).join('')}</div>${dailyChest()}${qcard()}`)}const QD=[['c10','🎯','Дай 10 правильних відповідей',10,d=>d.c,10],['m2','🎲','Зіграй у 2 різні режими',10,d=>d.m.length,2],['n3','🕹','Зіграй 3 рази',15,d=>d.n,3]];
 function qcard(){const sk=S.me.sk||{n:0},d=S.me.dq||{c:0,m:[],n:0,cl:[]},nx=[3,7,14,30].find(x=>x>sk.n),done=QD.filter(q=>d.cl.includes(q[0])).length;
  return `<section class="card daily-card"><div class=daily-heading><span class=daily-icon>🎯</span><div><h2>Завдання дня</h2><p>${done}/${QD.length} нагород забрано</p></div><span class=daily-streak>🔥 ${sk.n} дн. серії</span></div>${sk.bd?`<p class=m>🎁 Бонус за серію сьогодні: <b>+${sk.bd} ${MC}</b></p>`:''}<div class=lv style="margin:12px 0">${QD.map(q=>{const v=Math.min(q[5],q[4](d)),ok=v>=q[5],cl=d.cl.includes(q[0]);return `<div class=daily-task style="flex:1 1 230px"><div><div class=daily-task-name>${q[1]} ${q[2]}</div><div class=daily-task-meta>${cl?'✅ Нагороду отримано':`${v} з ${q[5]} · нагорода ${q[3]} ${MC}`}</div></div>${cl?'<span class=pill>Готово</span>':ok?`<button class="btn p" onclick="qclaim('${q[0]}')">Забрати 🎁</button>`:`<span class=pill>${v}/${q[5]}</span>`}</div>`}).join('')}</div><p class=daily-task-meta>${sk.t?'✅ Сьогоднішня гра зберегла серію.':nx?`Зіграй сьогодні, щоб продовжити серію. Наступний бонус — на ${nx}-й день.`:'Ти легенда серій! 🏆'}${sk.best?' · Рекорд: '+sk.best+' днів':''}</p></section>`}
 async function qclaim(id){try{const j=await api('qclaim',{id});S.me=j.me;head();FX.snd('coin');tst('+'+j.gain+' M');home()}catch(x){tst(x)}}
 function lvls(id){const s=sub(id),L=S.d.q[id]||[];V(`<div class=card><button class=btn onclick="go('home')">← Назад</button><h1 style="margin-top:14px">${s.e} ${e(s.n)}</h1><div class=lv>${L.map((l,i)=>{const b=S.me.st[id+':'+i];return `<button class="btn ${b?'p':''}" onclick="play('${id}',${i})">Рівень ${i+1} · ${l.length} пит. ${b?'⭐'+b:''}</button>`}).join('')||'<p class=m>Вчитель ще не додав питань.</p>'}</div></div>`)}
-function run(qs,o){qs=shuf(qs).slice(0,o.n||10);let i=0,ok=0,t0=Date.now(),iv;const miss=[];
+function run(qs,o){qs=shuf(qs).slice(0,o.n||10);let i=0,ok=0,st=0,t0=Date.now(),iv;const miss=[];
  const end=()=>o.end(ok,qs.length,Date.now()-t0,miss);
  const step=()=>{clearInterval(iv);if(i>=qs.length)return end();const x=qs[i],a=shuf(x.slice(1).map((t,k)=>[t,!k])),per=o.per||20;let left=per;
-  V(`<div class=card><div class=row><b>${o.title}</b><span class=pill>${i+1}/${qs.length}</span><span class=pill id=tl>⏱ ${left}</span></div><div class=bar><i style="width:${i/qs.length*100}%"></i></div><h2>${e(x[0])}</h2><div class=ans>${a.map((z,k)=>`<button data-k=${k}>${e(z[0])}</button>`).join('')}</div></div>`);
+  V(`<div class=card><div class=row><b>${o.title}</b><span class=pill>${i+1}/${qs.length}</span>${st>1?`<span class="pill fire">🔥 ${st}</span>`:''}<span class=pill id=tl>⏱ ${left}</span></div><div class=bar><i style="width:${i/qs.length*100}%"></i></div><h2>${e(x[0])}</h2><div class=ans>${a.map((z,k)=>`<button data-k=${k}>${e(z[0])}</button>`).join('')}</div></div>`);
   const bs=[...document.querySelectorAll('.ans button')];
-  const pick=k=>{clearInterval(iv);bs.forEach((b,j)=>{b.disabled=1;if(a[j][1])b.classList.add('ok')});if(k>=0&&a[k][1]){ok++;FX.snd('ok');FX.burst(bs[k])}else{miss.push(String(x[0]).slice(0,80));if(k>=0)bs[k].classList.add('no');FX.snd('no');FX.shake($('#v'))}setTimeout(()=>{i++;step()},900)};
+  const pick=k=>{clearInterval(iv);bs.forEach((b,j)=>{b.disabled=1;if(a[j][1])b.classList.add('ok')});if(k>=0&&a[k][1]){ok++;st++;FX.snd('ok');FX.burst(bs[k])}else{st=0;miss.push(String(x[0]).slice(0,80));if(k>=0)bs[k].classList.add('no');FX.snd('no');FX.shake($('#v'))}setTimeout(()=>{i++;step()},900)};
   bs.forEach(b=>b.onclick=()=>pick(+b.dataset.k));
   iv=setInterval(()=>{$('#tl').textContent='⏱ '+--left;if(left<=5&&left>0){FX.snd('tick');$('#tl').classList.add('hot')}if(left<=0)pick(-1)},1000)};step()}
-function done(c,t,g,back){FX.snd(c===t&&t>0?'win':'coin');if(c===t&&t>0)boom();V(`<div class="card" style="text-align:center"><div class=big>${c}/${t}</div><div style="font-size:34px">${c===t?'🏆🎉':c>=t/2?'⭐⭐':'💪'}</div><h2>+${g} ${MC}</h2><button class="btn p" onclick="${back}">Далі</button></div>`)}
+function done(c,t,g,back){FX.snd(c===t&&t>0?'win':'coin');if(c>=t/2&&t>0)boom();V(`<div class="card" style="text-align:center"><div class=big>${c}/${t}</div><div style="font-size:34px">${c===t?'🏆🎉':c>=t/2?'⭐⭐':'💪'}</div><h2>+${g} ${MC}</h2><button class="btn p" onclick="${back}">Далі</button></div>`)}
 function play(id,l){run(S.d.q[id][l],{title:sub(id).e+' Рівень '+(l+1),end:async(c,t,ms,w)=>{try{const j=await api('score',{mode:'quiz',s:id,l,c,t,w});S.me=j.me;head();done(c,t,j.gain,`lvls('${id}')`)}catch(x){tst(x)}}})}
 function blitz(){V(`<div class=card><h1>⚡ Бліц</h1><p class=m>15 швидких питань з усіх предметів, лише 8 секунд на відповідь. +3 ${MC} за кожну правильну!</p><button class="btn p" onclick="bgo()">Старт!</button></div>`)}
 function bgo(){const all=qpool();
@@ -664,7 +704,7 @@ async function saveLiveSet(){try{if(!S.tt)throw 'Зберігати набори
 /* ===== ПАНЕЛЬ ВЧИТЕЛЯ ===== */
 const parse=t=>t.split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(a=>a.length>=3&&a[0]);
 const allowed=()=>S.role==='admin'?S.d.subjects:S.d.subjects.filter(s=>s.id===S.role);
-function tch(){if(!S.tt)return V(`<div class=card style="max-width:430px;margin:auto"><h1>🎓 Вхід для вчителя</h1><input id=tp type=password placeholder="Пароль NVK56VCHITEL…"><button class="btn p" onclick="tlog()">Увійти</button></div>`);
+function tch(){if(!S.tt)return V(`<div class=card style="max-width:430px;margin:auto"><h1>🎓 Вхід для вчителя</h1><input id=tp type=password placeholder="Пароль вчителя"><button class="btn p" onclick="tlog()">Увійти</button></div>`);
  const adm=S.role==='admin';
  V(`<div class=card><div class=row><h1>🎓 Панель вчителя</h1><span class=pill>${adm?'👑 Класний керівник — повний доступ':'📘 '+e(allowed()[0].n)}</span></div>
  <div class=lv><button class=btn onclick="tq()">✏️ Питання й тести</button><button class=btn onclick="cqsync();tg()">🎮 Live-гра</button><button class=btn onclick="to()">🏆 Олімпіади</button><button class=btn onclick="cqsync();tboss()">🐉 Бос тижня</button><button class=btn onclick="tisland()">🏝️ Новорічний острів</button><button class=btn onclick="trep()">📊 Звіти</button>${adm?'<button class=btn onclick="ta()">👑 Учні, мідкоїни, магазин</button>':''}<button class=btn onclick="S.tt='';tch()">Вийти</button></div></div><div id=tb></div>`);tq()}
@@ -760,6 +800,12 @@ async function shareGame(){const url=location.origin+'/#pin='+GC,text='🎮 Пр
 addEventListener('hashchange',()=>{const c=pinHash();if(c){S.pin=c;if(S.me)autoJoin();else go('home')}});
 if((new Date().getMonth()===10&&new Date().getDate()>=30)||new Date().getMonth()===11){const sf=$('#snowfall');for(let i=0;i<34;i++){const fl=document.createElement('i'),size=2+Math.random()*4;fl.style.left=Math.random()*100+'%';fl.style.width=size+'px';fl.style.height=size+'px';fl.style.opacity=(.35+Math.random()*.6).toFixed(2);fl.style.setProperty('--drift',(Math.random()*90-45)+'px');fl.style.animationDuration=(8+Math.random()*12)+'s';fl.style.animationDelay=(-Math.random()*20)+'s';sf.append(fl)}}
 (async()=>{S.pin=pinHash();S.d=await api('data');if(S.tok)try{S.me=await api('me')}catch{localStorage.removeItem('bmT');S.tok='';S.me=null}if(!(await autoJoin()))go('home')})();
-</script><script src="/games.js"></script><script src="/fx.js"></script><script src="/sound.js"></script><script src="/robotrun.js"></script></body></html>
+</script><script src="/games.js"></script><script src="/fx.js"></script><script src="/sound.js"></script><script src="/robotrun.js"></script><script>/* Mindo UI: талісман на екрані входу та на головній (логіка гри не змінюється) */
+(()=>{const M=`<svg viewBox="0 0 160 170"><ellipse cx="80" cy="160" rx="46" ry="7" fill="#0003"/><g class="bulb"><path d="M80 36V22" stroke="#c98a00" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="14" r="11" fill="#fff6a8" stroke="#ffc933" stroke-width="4"/></g><ellipse cx="60" cy="152" rx="15" ry="8" fill="#c98a00"/><ellipse cx="100" cy="152" rx="15" ry="8" fill="#c98a00"/><path d="M80 41C118 41 142 68 142 103C142 138 116 153 80 153C44 153 18 138 18 103C18 68 42 41 80 41Z" fill="#c98a00" transform="translate(0 7)"/><path d="M80 41C118 41 142 68 142 103C142 138 116 153 80 153C44 153 18 138 18 103C18 68 42 41 80 41Z" fill="#ffc933"/><ellipse cx="52" cy="70" rx="18" ry="10" fill="#fff" opacity=".35" transform="rotate(-25 52 70)"/><ellipse class="arm" cx="140" cy="108" rx="11" ry="16" fill="#ffc933" stroke="#c98a00" stroke-width="3"/><ellipse cx="20" cy="108" rx="11" ry="16" fill="#ffc933" stroke="#c98a00" stroke-width="3"/><g class="eye"><ellipse cx="59" cy="95" rx="13" ry="16" fill="#fff"/><circle cx="62" cy="98" r="7" fill="#2b2466"/><circle cx="64" cy="95" r="2.5" fill="#fff"/></g><g class="eye"><ellipse cx="101" cy="95" rx="13" ry="16" fill="#fff"/><circle cx="104" cy="98" r="7" fill="#2b2466"/><circle cx="106" cy="95" r="2.5" fill="#fff"/></g><ellipse cx="40" cy="118" rx="9" ry="6" fill="#ff7a8a" opacity=".55"/><ellipse cx="120" cy="118" rx="9" ry="6" fill="#ff7a8a" opacity=".55"/><path d="M64 118Q80 138 96 118Z" fill="#7a2d00" stroke="#7a2d00" stroke-width="3" stroke-linejoin="round"/></svg>`;
+const v=document.getElementById('v');if(!v)return;
+const put=()=>{const a=v.querySelector('.hero:not([data-mk])');if(a){a.dataset.mk=1;a.insertAdjacentHTML('afterbegin','<div class="mk">'+M+'</div>')}
+ const h=v.querySelector('.home-intro:not([data-mk])');if(h){h.dataset.mk=1;h.classList.add('mkrow');h.innerHTML='<div class="mk sm">'+M+'</div><div>'+h.innerHTML+'</div>'}};
+new MutationObserver(put).observe(v,{childList:true});put()})();
+</script></body></html>
 
 

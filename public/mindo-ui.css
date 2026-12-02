@@ -1,0 +1,34 @@
+/* Mindo UI polish — підключається ОСТАННІМ, перекриває старі шари стилів */
+.w{padding-bottom:130px}
+#inst{right:12px!important;bottom:12px!important;padding:9px 14px!important;font-size:13px!important}
+@media(max-width:600px){#inst{bottom:84px!important}}
+/* плитки предметів */
+.tile{transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s}
+.tile span.e{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:18px;background:#ffffff38;font-size:36px;text-shadow:none;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.tile:hover span.e{transform:rotate(-8deg) scale(1.14)}
+.tile:before{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:#ffffff26;pointer-events:none}
+/* кнопки рівнів */
+#v .lv>.btn{min-width:150px;padding:18px 22px;border-radius:18px;font-size:16px}
+#v .lv>.btn.p{border-bottom-color:#1c9c53}
+/* рейтинг: рядки-плашки та золото/срібло/бронза */
+#v table{border-collapse:separate;border-spacing:0 8px}
+#v td{padding:13px 12px;background:#eef0ff;color:#2b2466;border:0;font-weight:900}
+#v td:first-child{width:56px;text-align:center;font-size:22px;border-radius:14px 0 0 14px}
+#v td:last-child{border-radius:0 14px 14px 0}
+#v tr:nth-child(1) td{background:linear-gradient(90deg,#ffe58a,#fff3c4)}
+#v tr:nth-child(2) td{background:linear-gradient(90deg,#dfe4f2,#f1f3fa)}
+#v tr:nth-child(3) td{background:linear-gradient(90deg,#f5cfa6,#fbe6d0)}
+/* таймер, що червоніє */
+#tl.hot{background:#ff4b5c!important;color:#fff!important;border-bottom-color:#bf2c3b!important;animation:mkbeat .5s infinite alternate}
+@keyframes mkbeat{to{transform:scale(1.12)}}
+/* питання великим блоком */
+.ans+*,.card>h2{text-wrap:balance}
+/* талісман Mindo */
+.mk{width:150px;margin:0 auto -6px;animation:mkb 1.1s infinite alternate cubic-bezier(.5,0,.5,1)}
+.mk.sm{width:96px;margin:0;flex:none}.mk svg{width:100%;display:block;overflow:visible}
+@keyframes mkb{to{transform:translateY(-12px) rotate(3deg)}}
+.mk .bulb{animation:mkglow 1.2s infinite alternate}@keyframes mkglow{from{filter:drop-shadow(0 0 2px #fff6a8)}to{filter:drop-shadow(0 0 10px #ffe45c)}}
+.mk .eye{transform-box:fill-box;transform-origin:center;animation:mkblink 4s infinite}@keyframes mkblink{92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.mk .arm{transform-box:fill-box;transform-origin:20% 90%;animation:mkwave .5s infinite alternate ease-in-out}@keyframes mkwave{to{transform:rotate(-28deg)}}
+.home-intro.mkrow{display:flex;align-items:center;gap:18px}
+@media(prefers-reduced-motion:reduce){.mk,.mk *{animation:none!important}}
