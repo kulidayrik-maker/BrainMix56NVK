@@ -188,5 +188,5 @@ async function coin(){try{await api('coins',{nick:$('#an').value,delta:$('#ad').
 async function duser(){if(confirm('Видалити '+$('#an').value+'?')){await api('deluser',{nick:$('#an').value},S.tt);ta()}}
 async function shsave(items){await api('shop',{items},S.tt);S.d=await api('data');ta()}
 const shdel=id=>shsave(S.d.shop.filter(i=>i.id!==id)),shadd=()=>shsave([...S.d.shop,{id:'i'+Date.now(),e:$('#se').value||'🎁',n:$('#sn').value,p:+$('#sp').value||10}]);
-(async()=>{S.d=await api('data');if(S.tok)try{S.me=await api('me')}catch{}go('home')})();
+(async()=>{try{S.d=await api('data');if(S.tok)try{S.me=await api('me')}catch{}await go('home')}catch(x){V(`<div class=card style="max-width:480px;margin:40px auto;text-align:center"><div style="font-size:56px">😕</div><h1>Не вдалося завантажити</h1><p class=m>Сервер відповів не так, як очікувалось: ${e(x&&x.message||x)}</p><button class="btn p" onclick="location.reload()">Оновити</button></div>`)}})();
 </script></body></html>
