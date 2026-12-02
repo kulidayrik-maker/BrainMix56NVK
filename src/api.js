@@ -164,7 +164,7 @@ export async function onRequest({request:req,env,params}){
    await gd(code,'init',{qs,per:Math.min(Math.max(+body.per||20,5),60),subject,owner:A.r==='s'?A.n:'',mode:['team','race','heist','robotrun','freeze','king','tree','snowball','lava'].includes(body.mode)?body.mode:'classic',dur:Math.min(Math.max(+body.mins||5,1),30)*60});
    return J({code});}
   const a=gm[2]||'state';
-  if(['start','next','end','vote-close'].includes(a)){
+  if(['start','next','end','vote-close','pause','resume'].includes(a)){
    if(A.r==='t')return RR(a,{s:A.s,mode:body.mode});
    if(A.r==='s')return RR(a,{host:A.n,mode:body.mode});
    return J({err:'Потрібен вхід'},401);

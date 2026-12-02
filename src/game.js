@@ -98,8 +98,17 @@ export class Game{
   // автоматичні переходи: питання закінчується за таймером або коли відповіли всі; гонка — коли вийшов час або всі фінішували
   if(g.phase==='q'&&(now>=g.t0+g.per*1000||(P.length&&P.every(p=>p.ans[g.qi]))))g.phase='result';
   if(g.phase==='race'&&(now>=g.end||(P.length&&P.every(p=>p.i>=n))))g.phase='end';
-  if(['start','next','end','vote-close'].includes(a)){
+  if(['start','next','end','vote-close','pause','resume'].includes(a)){
    if(!(b.s==='admin'||b.s===g.subject||(g.owner&&b.host===g.owner)))return R({err:'Керувати грою може лише її творець або вчитель цього предмета'});
+   if(a==='pause'){
+    if(!['q','race'].includes(g.phase))return R({err:'Поставити на паузу можна лише питання або гонку'});
+    g.pausedPhase=g.phase;g.pausedLeft=g.phase==='q'?Math.max(0,g.t0+g.per*1000-now):Math.max(0,g.end-now);g.phase='paused';await save();return R({ok:1,left:g.pausedLeft});
+   }
+   if(a==='resume'){
+    if(g.phase!=='paused'||!['q','race'].includes(g.pausedPhase))return R({err:'Гра зараз не на паузі'});
+    if(g.pausedPhase==='q')g.t0=now-(g.per*1000-(g.pausedLeft||0));else g.end=now+(g.pausedLeft||0);
+    g.phase=g.pausedPhase;delete g.pausedPhase;delete g.pausedLeft;await save();return R({ok:1});
+   }
    if(a==='vote-close'){
     if(g.phase!=='vote')return R({err:'Голосування вже завершено'});
     if(!P.length)return R({err:'Дочекайся, поки приєднається хоча б один учень'});
@@ -224,7 +233,7 @@ export class Game{
   for(const [name,pl] of Object.entries(g.players))if(Object.hasOwn(voteCounts,pl.vote)){voteCounts[pl.vote]++;voteNames[pl.vote].push(name)}
   return R({mode:g.mode,phase:g.phase,qi:g.qi,n,report:g.phase==='end'?{players:P.map(pl=>{const answered=robot?(pl.correct||0)+(pl.wrong||0):race?(pl.i||0):Object.keys(pl.ans||{}).length,correct=pl.c||pl.correct||0;return{n:pl.nick,c:correct,wrong:Math.max(pl.wrong||0,answered-correct),score:pl.s||0,answered}}),questions:g.qs.map((q,i)=>({q:q.q,correct:q.c,answers:P.filter(pl=>pl.ans&&pl.ans[i]).length,correctCount:P.filter(pl=>pl.ans&&pl.ans[i]&&pl.ans[i].ok).length}))}:undefined,per:robot?(g.phase==='warning'?15:g.phase==='run'?ROBOT_RUN_MS/1000:g.phase==='electric'?ROBOT_SHOCK_MS/1000:1):(race?g.dur:g.per),
    votes:voteModes.length?{modes:voteModes,counts:voteCounts,names:voteNames,voted:P.filter(pl=>pl.vote).length,total:P.length,myVote:p&&p.vote||'',tiedModes:g.voteTie||[],closed:!!g.votingClosed}:undefined,
-   left:robot?robotLeft:(race?(g.phase==='race'?Math.max(0,(g.end-now)/1000):0):(g.phase==='q'?Math.max(0,(g.t0+g.per*1000-now)/1000):0)),
+   left:g.phase==='paused'?Math.max(0,(g.pausedLeft||0)/1000):robot?robotLeft:(race?(g.phase==='race'?Math.max(0,(g.end-now)/1000):0):(g.phase==='q'?Math.max(0,(g.t0+g.per*1000-now)/1000):0)),
    players:Object.entries(g.players).map(([name,pl])=>({n:name,eq:pl.eq,s:pl.s,c:pl.c,i:pl.i,t:pl.t,d:!!pl.ans[g.qi],k:!!(pl.ch&&pl.ch[g.qi]&&pl.ch[g.qi].k>=0),o:res&&!!(pl.ans[g.qi]&&pl.ans[g.qi].ok),ice:pl.ice||0,height:pl.height||0,snowballs:pl.snowballs||0,snowCorrect:pl.snowCorrect||0,snowHits:pl.snowHits||0,snowSplats:pl.snowSplats||0,snowThrown:pl.snowThrown===g.qi,snowLastBy:pl.snowLastBy||'',snowLastAt:pl.snowLastAt||0,x:pl.x,y:pl.y,dx:pl.dir&&pl.dir.x||0,dy:pl.dir&&pl.dir.y||0,alive:pl.alive!==false,moving:!!(robot&&['run','warning'].includes(g.phase)&&pl.alive!==false&&now<pl.dirUntil&&Math.hypot(pl.dir.x,pl.dir.y)>.05),correct:pl.correct||0,wrong:pl.wrong||0,charge:0,last:pl.lastRobotAns&&pl.lastRobotAns.at,stun:false})).sort((x,y)=>(Number(y.alive)-Number(x.alive))||y.s-x.s),
    tm:g.mode==='team'?[0,1].map(t=>P.filter(x=>x.t===t).reduce((a,x)=>a+x.s,0)):undefined,
    tree:g.mode==='tree'?{decorations:g.treeCount||0,goal:g.treeGoal||25}:undefined,
