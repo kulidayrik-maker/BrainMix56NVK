@@ -12,7 +12,7 @@ const ROBOT_ROWS = 8;
 const ROBOT_RUN_MS = 9000;
 const ROBOT_WARNING_MS = 15000;
 const ROBOT_SHOCK_MS = 2200;
-const LIVE_MODES=['classic','team','race','heist','robotrun','freeze','king','tree','snowball','lava'];
+const LIVE_MODES=['classic','team','race','heist','robotrun','freeze','king','tree','snowball','lava','workshop','giftquest','cocoa','peak','cyberhack'];
 
 function robotAlive(g){return Object.values(g.players||{}).filter(p=>p.alive!==false)}
 function startRobotQA(g){
@@ -89,7 +89,7 @@ export class Game{
   if(!this.g)this.g=await this.s.storage.get('g');
   let g=this.g;const save=()=>this.s.storage.put('g',this.g);
   if(a==='init'){
-   g=this.g={mode:b.mode||'classic',phase:'vote',voteModes:LIVE_MODES,votingClosed:false,voteTie:[],qi:-1,per:b.per,dur:b.dur,subject:b.subject,owner:b.owner||'',t0:0,end:0,players:{},treeGoal:25,
+   g=this.g={mode:b.mode||'classic',phase:'vote',voteModes:LIVE_MODES,votingClosed:false,voteTie:[],qi:-1,per:b.per,dur:b.dur,subject:b.subject,owner:b.owner||'',t0:0,end:0,players:{},treeGoal:25,cocoa:0,cocoaGoal:0,
     qs:b.qs.map(q=>{const o=sh(q.slice(1).map((t,i)=>[t,i===0]));return{q:q[0],a:o.map(x=>x[0]),c:o.findIndex(x=>x[1])}})};
    await save();return R({ok:1});
   }
@@ -122,12 +122,15 @@ export class Game{
    }
    if(a==='start'&&g.phase!=='lobby')return R({err:g.phase==='vote'?'Спочатку проголосуйте за режим гри':'Гру вже не можна почати'});
    if(a==='start'&&g.phase==='lobby'){
+    if(g.mode==='cyberhack'&&(!P.length||P.some(pl=>!pl.cyberPass)))return R({err:'Усі гравці мають обрати пароль перед стартом'});
+    if(g.mode==='cocoa')g.cocoaGoal=Math.max(8,Math.min(30,P.length*2));
     if(g.voteModes&&!g.votingClosed)return R({err:'Спочатку заверши голосування за режим'});
     if(robot){if(!P.length)return R({err:'Спочатку дочекайся хоча б одного учня'});startRobotQA(g);}
     else if(race){g.phase='race';g.end=now+g.dur*1000}
     else{g.qi=0;g.phase='q';if(g.mode==='lava')g.lava=0}g.t0=now;
    }
    else if(a==='next'&&!race&&!robot){if(g.phase==='q')g.phase='result';else if(g.phase==='result'){
+    if(g.mode==='cyberhack'&&P.some(pl=>pl.cyberPending))return R({err:'Зачекай, поки всі відкриють свою винагороду'});
     if(g.mode==='lava'){
      g.lava=(g.lava||0)+1;
      for(const pl of P)if(pl.alive!==false&&(pl.height||0)<=g.lava)pl.alive=false;
@@ -146,8 +149,12 @@ export class Game{
    if(robot&&g.phase!=='lobby'&&!p)return R({err:'Гра вже почалася — приєднання закрито'});
    if(robot&&Object.keys(g.players).length>=40&&!p)return R({err:'У Robot Run можна до 40 гравців'});
    if(!p)g.players[b.nick]={s:0,st:0,c:0,ans:{},i:0,pu:0,hid:[],t:P.length%2,ch:{},ev:[],eq:{},vote:null,ice:0,height:g.mode==='lava'?1:0,nick:b.nick,
-    ri:0,correct:0,wrong:0,charge:0,snowballs:0,snowCorrect:0,snowHits:0,snowSplats:0,snowLastAt:0,snowThrown:-1,x:rand(7,93),y:rand(7,93),alive:true,dir:{x:0,y:0},lastMove:now,dirUntil:0,lastRobotAns:null};
+    ri:0,correct:0,wrong:0,charge:0,snowballs:0,snowCorrect:0,snowHits:0,snowSplats:0,snowLastAt:0,snowThrown:-1,toys:0,toyAction:-1,cyberPass:null,cyberPending:false,cyberOptions:[],cyberGuesses:{},cyberResult:null,cyberStage:"idle",cyberTarget:"",x:rand(7,93),y:rand(7,93),alive:true,dir:{x:0,y:0},lastMove:now,dirUntil:0,lastRobotAns:null};
    g.players[b.nick].eq=b.eq||g.players[b.nick].eq||{};await save();return R({ok:1});
+  }
+  if(a==='cyber-password'){
+   if(g.mode!=='cyberhack'||g.phase!=='lobby'||!p||![0,1,2].includes(b.code))return R({err:'Пароль можна обрати лише в кімнаті Кіберзламу'});
+   p.cyberPass=b.code;await save();return R({ok:1,ready:true});
   }
   if(a==='vote'){
    if(g.phase!=='vote')return R({err:'Голосування вже завершено'});
@@ -180,7 +187,7 @@ export class Game{
     return R({err:'Не можна відповісти'})}
    let knocked='';
    if(g.phase==='q'&&p&&!p.ans[g.qi]){const ok=b.k===g.qs[g.qi].c,sec=(now-g.t0)/1000;
-    const hs=g.mode==='heist',pts=hs?0:ok?Math.round(500+500*Math.max(0,1-sec/g.per))+Math.min(p.st,5)*50:0;
+    const hs=['heist','giftquest','cyberhack'].includes(g.mode),pts=hs?0:ok?Math.round(500+500*Math.max(0,1-sec/g.per))+Math.min(p.st,5)*50:0;
     p.st=ok?p.st+1:0;p.c+=ok?1:0;p.s+=pts;
     if(g.mode==='freeze')p.ice=Math.max(0,Math.min(3,(p.ice||0)+(ok?-1:1)));
     if(g.mode==='king'&&ok){
@@ -192,6 +199,10 @@ export class Game{
     if(g.mode==='lava'){if(p.alive!==false)p.height=Math.max(0,(p.height||1)+(ok?1:-1));if(!ok)p.wrong=(p.wrong||0)+1;if(ok)p.correct=(p.correct||0)+1}
     if(g.mode==='tree'&&ok){g.treeCount=(g.treeCount||0)+1;if(g.treeCount>=g.treeGoal)g.phase='end'}
     if(g.mode==='snowball'&&ok){p.snowCorrect=(p.snowCorrect||0)+1;if(p.snowCorrect>=3){p.snowballs=(p.snowballs||0)+1;p.snowCorrect-=3}}
+    if(g.mode==='workshop'&&ok)p.toys=(p.toys||0)+1;
+    if(g.mode==='cocoa'&&ok){g.cocoa=(g.cocoa||0)+1;if(g.cocoa>=g.cocoaGoal)g.phase='end'}
+    if(g.mode==='peak'&&ok)p.height=Math.min(n,(p.height||0)+1);
+    if(g.mode==='cyberhack'){p.cyberPending=!!ok;p.cyberOptions=ok?sh(['credits','credits','multiplier','nothing','hack']).slice(0,3):[];p.cyberStage=ok?'reward':'done';p.cyberTarget='';p.cyberResult=ok?null:{type:'miss'};}
     p.ans[g.qi]={k:b.k,ok,pts};if(hs&&ok)p.ch[g.qi]={o:[0,1,2].map(pk),k:-1,r:null};await save()}
    return R({ok:1,knocked});
   }
@@ -209,8 +220,33 @@ export class Game{
    if(m>1){dx/=m;dy/=m;}p.dir={x:dx,y:dy};p.dirUntil=now+1600;
    return R({ok:1}); // позиція живе в пам'яті Durable Object — без запису в сховище на кожен рух
   }
+  if(a==='toy-steal'){
+   const target=g.players[b.target];
+   if(g.mode!=='workshop'||g.phase!=='result'||!p||!target||b.target===b.nick)return R({err:'Зараз не можна передати подарунок'});
+   if(p.toyAction===g.qi)return R({err:'У цьому раунді ти вже використав(ла) свій хід'});
+   if((target.toys||0)<1)return R({err:'У цього учня поки немає іграшок'});
+   target.toys--;p.toys=(p.toys||0)+1;p.toyAction=g.qi;await save();return R({ok:1,toys:p.toys});
+  }
+  if(a==='cyber-reward'){
+   if(g.mode!=='cyberhack'||g.phase!=='result'||!p||!p.cyberPending||p.cyberStage!=='reward'||![0,1,2].includes(b.choice))return R({err:'Зараз не можна відкрити цю винагороду'});
+   const type=p.cyberOptions[b.choice];
+   if(type==='hack'){const targets=Object.entries(g.players).filter(([name,x])=>name!==b.nick&&(x.s||0)>0);if(!targets.length){p.cyberPending=false;p.cyberStage='done';p.cyberResult={type:'empty'};}else{p.cyberStage='target';p.cyberResult={type:'hack'};}}
+   else{let value=0;if(type==='credits'){value=150;p.s+=value;}else if(type==='multiplier'){value=p.s;p.s=Math.min(999999,p.s*2);}p.cyberPending=false;p.cyberStage='done';p.cyberResult={type,value};}
+   await save();return R({ok:1,type,result:p.cyberResult});
+  }
+  if(a==='cyber-target'){
+   const target=g.players[b.target];if(g.mode!=='cyberhack'||g.phase!=='result'||!p||!p.cyberPending||p.cyberStage!=='target'||!target||b.target===b.nick||(target.s||0)<1)return R({err:'Обери суперника зі скарбом'});
+   p.cyberTarget=b.target;p.cyberStage='guess';await save();return R({ok:1,target:b.target,choices:[0,1,2].filter(code=>!(p.cyberGuesses[b.target]||[]).includes(code))});
+  }
+  if(a==='cyber-guess'){
+   const target=g.players[p&&p.cyberTarget];if(g.mode!=='cyberhack'||g.phase!=='result'||!p||!p.cyberPending||p.cyberStage!=='guess'||!target||![0,1,2].includes(b.code))return R({err:'Спочатку обери суперника'});
+   const tried=p.cyberGuesses[target.nick]||[];if(tried.includes(b.code))return R({err:'Цей варіант уже перевіряли'});
+   if(target.cyberPass===b.code){const value=Math.min(target.s,Math.max(1,Math.round(target.s*.25)));target.s-=value;p.s+=value;p.cyberHacks=(p.cyberHacks||0)+1;p.cyberResult={type:'success',value,target:target.nick};}
+   else{p.cyberGuesses[target.nick]=[...tried,b.code];p.cyberResult={type:'wrong',target:target.nick};}
+   p.cyberPending=false;p.cyberStage='done';p.cyberTarget='';await save();return R({ok:1,result:p.cyberResult});
+  }
   if(a==='chest'){const c=p&&p.ch&&p.ch[g.qi];
-   if(g.mode==='heist'&&g.phase==='result'&&c&&c.k<0&&[0,1,2].includes(b.k)){
+   if((g.mode==='heist'||g.mode==='giftquest')&&g.phase==='result'&&c&&c.k<0&&[0,1,2].includes(b.k)){
     const o=c.o[b.k],r={t:o.t,v:0},others=Object.entries(g.players).filter(([k])=>k!==b.nick),
      ev=(x,t)=>(x.ev=x.ev||[]).push({q:g.qi,t});
     if(o.t==='g'){p.s+=o.v;r.v=o.v}
@@ -234,12 +270,16 @@ export class Game{
   return R({mode:g.mode,phase:g.phase,qi:g.qi,n,report:g.phase==='end'?{players:P.map(pl=>{const answered=robot?(pl.correct||0)+(pl.wrong||0):race?(pl.i||0):Object.keys(pl.ans||{}).length,correct=pl.c||pl.correct||0;return{n:pl.nick,c:correct,wrong:Math.max(pl.wrong||0,answered-correct),score:pl.s||0,answered}}),questions:g.qs.map((q,i)=>({q:q.q,correct:q.c,answers:P.filter(pl=>pl.ans&&pl.ans[i]).length,correctCount:P.filter(pl=>pl.ans&&pl.ans[i]&&pl.ans[i].ok).length}))}:undefined,per:robot?(g.phase==='warning'?15:g.phase==='run'?ROBOT_RUN_MS/1000:g.phase==='electric'?ROBOT_SHOCK_MS/1000:1):(race?g.dur:g.per),
    votes:voteModes.length?{modes:voteModes,counts:voteCounts,names:voteNames,voted:P.filter(pl=>pl.vote).length,total:P.length,myVote:p&&p.vote||'',tiedModes:g.voteTie||[],closed:!!g.votingClosed}:undefined,
    left:g.phase==='paused'?Math.max(0,(g.pausedLeft||0)/1000):robot?robotLeft:(race?(g.phase==='race'?Math.max(0,(g.end-now)/1000):0):(g.phase==='q'?Math.max(0,(g.t0+g.per*1000-now)/1000):0)),
-   players:Object.entries(g.players).map(([name,pl])=>({n:name,eq:pl.eq,s:pl.s,c:pl.c,i:pl.i,t:pl.t,d:!!pl.ans[g.qi],k:!!(pl.ch&&pl.ch[g.qi]&&pl.ch[g.qi].k>=0),o:res&&!!(pl.ans[g.qi]&&pl.ans[g.qi].ok),ice:pl.ice||0,height:pl.height||0,snowballs:pl.snowballs||0,snowCorrect:pl.snowCorrect||0,snowHits:pl.snowHits||0,snowSplats:pl.snowSplats||0,snowThrown:pl.snowThrown===g.qi,snowLastBy:pl.snowLastBy||'',snowLastAt:pl.snowLastAt||0,x:pl.x,y:pl.y,dx:pl.dir&&pl.dir.x||0,dy:pl.dir&&pl.dir.y||0,alive:pl.alive!==false,moving:!!(robot&&['run','warning'].includes(g.phase)&&pl.alive!==false&&now<pl.dirUntil&&Math.hypot(pl.dir.x,pl.dir.y)>.05),correct:pl.correct||0,wrong:pl.wrong||0,charge:0,last:pl.lastRobotAns&&pl.lastRobotAns.at,stun:false})).sort((x,y)=>(Number(y.alive)-Number(x.alive))||y.s-x.s),
+   players:Object.entries(g.players).map(([name,pl])=>({n:name,eq:pl.eq,s:pl.s,c:pl.c,i:pl.i,t:pl.t,d:!!pl.ans[g.qi],k:!!(pl.ch&&pl.ch[g.qi]&&pl.ch[g.qi].k>=0),o:res&&!!(pl.ans[g.qi]&&pl.ans[g.qi].ok),ice:pl.ice||0,height:pl.height||0,snowballs:pl.snowballs||0,snowCorrect:pl.snowCorrect||0,snowHits:pl.snowHits||0,snowSplats:pl.snowSplats||0,snowThrown:pl.snowThrown===g.qi,toys:pl.toys||0,toyAction:pl.toyAction===g.qi,cyberReady:!!pl.cyberPass,cyberPending:!!pl.cyberPending,cyberHacks:pl.cyberHacks||0,snowLastBy:pl.snowLastBy||'',snowLastAt:pl.snowLastAt||0,x:pl.x,y:pl.y,dx:pl.dir&&pl.dir.x||0,dy:pl.dir&&pl.dir.y||0,alive:pl.alive!==false,moving:!!(robot&&['run','warning'].includes(g.phase)&&pl.alive!==false&&now<pl.dirUntil&&Math.hypot(pl.dir.x,pl.dir.y)>.05),correct:pl.correct||0,wrong:pl.wrong||0,charge:0,last:pl.lastRobotAns&&pl.lastRobotAns.at,stun:false})).sort((x,y)=>(Number(y.alive)-Number(x.alive))||y.s-x.s),
    tm:g.mode==='team'?[0,1].map(t=>P.filter(x=>x.t===t).reduce((a,x)=>a+x.s,0)):undefined,
    tree:g.mode==='tree'?{decorations:g.treeCount||0,goal:g.treeGoal||25}:undefined,
+   cocoa:g.mode==='cocoa'?{cups:g.cocoa||0,goal:g.cocoaGoal||8}:undefined,
+   peak:g.mode==='peak'?{goal:n}:undefined,
+   cyberPending:g.mode==='cyberhack'?P.filter(pl=>pl.cyberPending).length:undefined,
    lava:g.mode==='lava'?{level:g.lava||0,winner:g.lavaWinner||'',alive:P.filter(pl=>pl.alive!==false).length}:undefined,
    q:cq?{q:cq.q,a:cq.a,c:robot?undefined:res?cq.c:undefined,cnt:res?cq.a.map((_,i)=>P.filter(x=>x.ans[g.qi]&&x.ans[g.qi].k===i).length):undefined,i:robot?p.ri:undefined}:null,
    robot:robot?{progress:g.progress||0,goal:ROBOT_GOAL,wave:g.wave||0,runLeft:g.phase==='run'?Math.max(0,(g.runEnd-now)/1000):0,timeLeft:g.phase==='warning'?Math.max(0,(g.warningEnd-now)/1000):0,electricLeft:g.phase==='electric'?Math.max(0,(g.electricEnd-now)/1000):0,safeTiles:g.safeTiles||[],totalLeft:g.totalEnd?Math.max(0,(g.totalEnd-now)/1000):0,aliveCount:robotAlive(g).length,deadCount:Object.values(g.players).filter(pl=>pl.alive===false).length,lastEliminated:g.lastEliminated||0,reason:g.reason||''}:undefined,
-   me:p?{cs:p.ch&&p.ch[g.qi]?(p.ch[g.qi].k<0?'open':'done'):'',cr:p.ch&&p.ch[g.qi]?p.ch[g.qi].r:null,ev:(p.ev||[]).filter(x=>x.q===g.qi).map(x=>x.t),s:p.s,st:p.st,c:p.c,i:robot?p.ri:p.i,pu:p.pu,hid:p.hid,t:p.t,ans:robot?p.lastRobotAns:p.ans[g.qi],ice:p.ice||0,height:p.height||0,snowballs:p.snowballs||0,snowCorrect:p.snowCorrect||0,snowHits:p.snowHits||0,snowSplats:p.snowSplats||0,snowThrown:p.snowThrown===g.qi,snowLastBy:p.snowLastBy||'',snowLastAt:p.snowLastAt||0,charge:0,correct:p.correct||0,wrong:p.wrong||0,x:p.x,y:p.y,alive:p.alive!==false,gh:p.gh||0,rv:p.revived||0,need:GHOST_NEED}:null});
+   me:p?{cs:p.ch&&p.ch[g.qi]?(p.ch[g.qi].k<0?'open':'done'):'',cr:p.ch&&p.ch[g.qi]?p.ch[g.qi].r:null,ev:(p.ev||[]).filter(x=>x.q===g.qi).map(x=>x.t),s:p.s,st:p.st,c:p.c,i:robot?p.ri:p.i,pu:p.pu,hid:p.hid,t:p.t,ans:robot?p.lastRobotAns:p.ans[g.qi],ice:p.ice||0,height:p.height||0,snowballs:p.snowballs||0,snowCorrect:p.snowCorrect||0,snowHits:p.snowHits||0,snowSplats:p.snowSplats||0,snowThrown:p.snowThrown===g.qi,toys:p.toys||0,toyAction:p.toyAction===g.qi,cyber:{pass:p.cyberPass,stage:p.cyberStage||'idle',pending:!!p.cyberPending,options:p.cyberOptions||[],target:p.cyberTarget||'',guesses:p.cyberTarget?[0,1,2].filter(code=>!(p.cyberGuesses[p.cyberTarget]||[]).includes(code)):[],result:p.cyberResult||null,hacks:p.cyberHacks||0},snowLastBy:p.snowLastBy||'',snowLastAt:p.snowLastAt||0,charge:0,correct:p.correct||0,wrong:p.wrong||0,x:p.x,y:p.y,alive:p.alive!==false,gh:p.gh||0,rv:p.revived||0,need:GHOST_NEED}:null});
  }
 }
+
