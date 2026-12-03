@@ -214,6 +214,13 @@ export class Game{
    p.snowballs--;p.snowThrown=g.qi;p.snowHits=(p.snowHits||0)+1;target.snowSplats=(target.snowSplats||0)+1;
    target.snowLastBy=b.nick;target.snowLastAt=now;await save();return R({ok:1,target:b.target});
   }
+  if(a==='orange'){
+   const target=g.players[b.target];
+   if(!p||!target||b.target===b.nick||!p.eq||p.eq.pet!=='pcap')return R({err:'Немає капібари'});
+   if(['lobby','vote','end','paused'].includes(g.phase))return R({err:'Зараз не можна'});
+   if(now-(p.capAt||0)<18000)return R({err:'Капібара ще готує апельсин'});
+   p.capAt=now;target.orangeBy=b.nick;target.orangeAt=now;await save();return R({ok:1,target:b.target});
+  }
   if(a==='move'&&robot){
    if(!['run','warning'].includes(g.phase)||!p||p.alive===false)return R({err:'Ти вже не можеш рухатися'});
    let dx=clamp(Number(b.dx)||0,-1,1),dy=clamp(Number(b.dy)||0,-1,1),m=Math.hypot(dx,dy);
@@ -270,7 +277,7 @@ export class Game{
   return R({mode:g.mode,phase:g.phase,qi:g.qi,n,report:g.phase==='end'?{players:P.map(pl=>{const answered=robot?(pl.correct||0)+(pl.wrong||0):race?(pl.i||0):Object.keys(pl.ans||{}).length,correct=pl.c||pl.correct||0;return{n:pl.nick,c:correct,wrong:Math.max(pl.wrong||0,answered-correct),score:pl.s||0,answered}}),questions:g.qs.map((q,i)=>({q:q.q,correct:q.c,answers:P.filter(pl=>pl.ans&&pl.ans[i]).length,correctCount:P.filter(pl=>pl.ans&&pl.ans[i]&&pl.ans[i].ok).length}))}:undefined,per:robot?(g.phase==='warning'?15:g.phase==='run'?ROBOT_RUN_MS/1000:g.phase==='electric'?ROBOT_SHOCK_MS/1000:1):(race?g.dur:g.per),
    votes:voteModes.length?{modes:voteModes,counts:voteCounts,names:voteNames,voted:P.filter(pl=>pl.vote).length,total:P.length,myVote:p&&p.vote||'',tiedModes:g.voteTie||[],closed:!!g.votingClosed}:undefined,
    left:g.phase==='paused'?Math.max(0,(g.pausedLeft||0)/1000):robot?robotLeft:(race?(g.phase==='race'?Math.max(0,(g.end-now)/1000):0):(g.phase==='q'?Math.max(0,(g.t0+g.per*1000-now)/1000):0)),
-   players:Object.entries(g.players).map(([name,pl])=>({n:name,eq:pl.eq,s:pl.s,c:pl.c,i:pl.i,t:pl.t,d:!!pl.ans[g.qi],k:!!(pl.ch&&pl.ch[g.qi]&&pl.ch[g.qi].k>=0),o:res&&!!(pl.ans[g.qi]&&pl.ans[g.qi].ok),ice:pl.ice||0,height:pl.height||0,snowballs:pl.snowballs||0,snowCorrect:pl.snowCorrect||0,snowHits:pl.snowHits||0,snowSplats:pl.snowSplats||0,snowThrown:pl.snowThrown===g.qi,toys:pl.toys||0,toyAction:pl.toyAction===g.qi,cyberReady:!!pl.cyberPass,cyberPending:!!pl.cyberPending,cyberHacks:pl.cyberHacks||0,snowLastBy:pl.snowLastBy||'',snowLastAt:pl.snowLastAt||0,x:pl.x,y:pl.y,dx:pl.dir&&pl.dir.x||0,dy:pl.dir&&pl.dir.y||0,alive:pl.alive!==false,moving:!!(robot&&['run','warning'].includes(g.phase)&&pl.alive!==false&&now<pl.dirUntil&&Math.hypot(pl.dir.x,pl.dir.y)>.05),correct:pl.correct||0,wrong:pl.wrong||0,charge:0,last:pl.lastRobotAns&&pl.lastRobotAns.at,stun:false})).sort((x,y)=>(Number(y.alive)-Number(x.alive))||y.s-x.s),
+   players:Object.entries(g.players).map(([name,pl])=>({n:name,eq:pl.eq,s:pl.s,c:pl.c,i:pl.i,t:pl.t,d:!!pl.ans[g.qi],k:!!(pl.ch&&pl.ch[g.qi]&&pl.ch[g.qi].k>=0),o:res&&!!(pl.ans[g.qi]&&pl.ans[g.qi].ok),ice:pl.ice||0,height:pl.height||0,snowballs:pl.snowballs||0,snowCorrect:pl.snowCorrect||0,snowHits:pl.snowHits||0,snowSplats:pl.snowSplats||0,snowThrown:pl.snowThrown===g.qi,toys:pl.toys||0,toyAction:pl.toyAction===g.qi,cyberReady:!!pl.cyberPass,cyberPending:!!pl.cyberPending,cyberHacks:pl.cyberHacks||0,snowLastBy:pl.snowLastBy||'',snowLastAt:pl.snowLastAt||0,orangeBy:pl.orangeBy||'',orangeAt:pl.orangeAt||0,x:pl.x,y:pl.y,dx:pl.dir&&pl.dir.x||0,dy:pl.dir&&pl.dir.y||0,alive:pl.alive!==false,moving:!!(robot&&['run','warning'].includes(g.phase)&&pl.alive!==false&&now<pl.dirUntil&&Math.hypot(pl.dir.x,pl.dir.y)>.05),correct:pl.correct||0,wrong:pl.wrong||0,charge:0,last:pl.lastRobotAns&&pl.lastRobotAns.at,stun:false})).sort((x,y)=>(Number(y.alive)-Number(x.alive))||y.s-x.s),
    tm:g.mode==='team'?[0,1].map(t=>P.filter(x=>x.t===t).reduce((a,x)=>a+x.s,0)):undefined,
    tree:g.mode==='tree'?{decorations:g.treeCount||0,goal:g.treeGoal||25}:undefined,
    cocoa:g.mode==='cocoa'?{cups:g.cocoa||0,goal:g.cocoaGoal||8}:undefined,

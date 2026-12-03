@@ -81,6 +81,7 @@ svg [class*=av]{transform-box:fill-box}
  /* ---------- УЛЮБЛЕНЦІ (малюнок 40×48, низ у 0,0) ---------- */
  const EYES=(a,b,y,r=1.9,ry=2.6)=>`<g class="avb"><ellipse cx="${a}" cy="${y}" rx="${r}" ry="${ry}" fill="#222"/><ellipse cx="${b}" cy="${y}" rx="${r}" ry="${ry}" fill="#222"/></g>`;
  const PETS={
+  pcap:`<g class="avp"><image href="/capybara.png" x="-18" y="-46" width="36" height="48" preserveAspectRatio="xMidYMax meet"/></g>`,
   p1:`<g class="avp"><path class="avt" d="M12 -9Q30 -10 25 -30" stroke="#f08a3c" stroke-width="5" fill="none" stroke-linecap="round"/>
 <ellipse cx="0" cy="-12" rx="15" ry="11" fill="#f6a45a"/><path d="M-8 -20Q-6 -14 -9 -8M2 -21Q4 -14 1 -8" stroke="#d9772a" stroke-width="2" fill="none" stroke-linecap="round"/>
 <ellipse cx="-8" cy="-2" rx="5" ry="3" fill="#fff"/><ellipse cx="8" cy="-2" rx="5" ry="3" fill="#fff"/><circle cx="-1" cy="-27" r="11.5" fill="#f6a45a"/>
