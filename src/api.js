@@ -18,6 +18,7 @@ async function ck(env,req){const [b,s]=(req.headers.get('authorization')||'').sl
 
 const LGS=['de','es'];
 const CHRISTMAS_TREE_BG={id:'b8',s:'bg',e:'🎄',n:'Новорічна ялинка',p:65,k:'#103f3b,#164e36',v:33};
+const OVERSIZE_DROP=[{id:'o21',s:'outfit',e:'👕',n:'Оверсайз «Молочні шнурівки»',p:145,v:34},{id:'o22',s:'outfit',e:'🧥',n:'Оверсайз «Графітова хвиля»',p:155,v:34},{id:'o23',s:'outfit',e:'👖',n:'Вільні штани «Синій денім»',p:110,v:34}];
 const GOLD_DRAGON={id:'p8',s:'pet',e:'🐉',n:'Золотий дракон',p:1000,v:18};
 const CAPYBARA_SHOP={id:'pcap',s:'pet',e:'🦫',n:'Капібара з апельсином',p:350,v:32};const SANTA_SHOP=[{id:'f6',s:'face',e:'🧔🏻',n:'Борода Діда Мороза',p:90,v:21},{id:'santa_suit',s:'outfit',e:'🎅',n:'Костюм Діда Мороза',p:180,v:21}];
 const SANTA_LIMITED=[{id:'winter_cape',s:'outfit',e:'🧥',n:'Святковий плащ Північного сяйва',p:0,v:22,limited:true},{id:'a12',s:'aura',e:'🌌',n:'Аура Полярного сяйва',p:0,v:22,limited:true}];
@@ -131,6 +132,7 @@ export async function onRequest({request:req,env,params}){
  if((db.sv||0)<30){for(const it of WINTER_DROP){const i=db.shop.findIndex(x=>x.id===it.id);if(i<0)db.shop.push(it);else db.shop[i]=it}db.sv=30;await sv()}
  if((db.sv||0)<31){const i=db.shop.findIndex(x=>x.id===SIX_SEVEN_ANIM.id);if(i<0)db.shop.push(SIX_SEVEN_ANIM);else db.shop[i]=SIX_SEVEN_ANIM;db.sv=31;await sv()}  if((db.sv||0)<32){const i=db.shop.findIndex(x=>x.id===CAPYBARA_SHOP.id);if(i<0)db.shop.push(CAPYBARA_SHOP);else db.shop[i]=CAPYBARA_SHOP;db.sv=32;await sv()}
   if((db.sv||0)<33||!db.shop.some(x=>x.id===CHRISTMAS_TREE_BG.id)){const i=db.shop.findIndex(x=>x.id===CHRISTMAS_TREE_BG.id);if(i<0)db.shop.push(CHRISTMAS_TREE_BG);else db.shop[i]=CHRISTMAS_TREE_BG;db.sv=33;await sv()}
+  if((db.sv||0)<34){for(const it of OVERSIZE_DROP)if(!db.shop.some(x=>x.id===it.id))db.shop.push(it);db.sv=34;await sv()}
  const gu=async n=>{const u=JSON.parse(await K.get('u:'+n)||'null');if(u&&(typeof u.eq!=='object'||!u.eq))u.eq={};return u},su=(n,u)=>K.put('u:'+n,JSON.stringify(u));
  const pub=u=>({nick:u.nick,coins:u.coins,xp:u.xp,own:u.own,eq:u.eq,st:u.st,lang:u.lang,br:Math.max(0,3-(u.bd&&u.bd.d===td()?u.bd.n:0)),wheelReady:u.wd!==td(),bc:u.bc||[],sk:skv(u),dq:dqv(u)});
  const can=s=>A&&A.r==='t'&&(A.s==='admin'||A.s===s),adm=A&&A.r==='t'&&A.s==='admin';
@@ -294,7 +296,7 @@ export async function onRequest({request:req,env,params}){
    u.bc.push(b.id);u.coins+=gain;u.xp+=g;sync(u);await su(u.nick,u);await sl();return J({gain,top,me:pub(u)});}
   if(path==='qclaim'){const q=QS.find(x=>x.id===body.id),d=dqv(u);if(!q||d.cl.includes(q.id)||!q.ok(d))return E('Ще не виконано');u.dq=d;d.cl.push(q.id);const gain=coinGain(u,q.r);u.coins+=gain;u.xp+=q.r;sync(u);await su(u.nick,u);await sl();return J({gain,me:pub(u)});}
   if(path==='setlang'){if(!LGS.includes(body.lang))return E('?');u.lang=body.lang;await su(u.nick,u);return J({me:pub(u)});}
-  if(path==='setlook'){const h=+body.hair;if(Number.isInteger(h)&&h>=0&&h<10)u.eq.hair=h;if(/^#[0-9a-f]{6}$/i.test(body.hc))u.eq.hc=body.hc;sync(u);await su(u.nick,u);await sl();return J({me:pub(u)});}
+  if(path==='setlook'){const h=+body.hair;if(Number.isInteger(h)&&h>=0&&h<11)u.eq.hair=h;if(/^#[0-9a-f]{6}$/i.test(body.hc))u.eq.hc=body.hc;sync(u);await su(u.nick,u);await sl();return J({me:pub(u)});}
   if(path==='setcol'){if(!/^#[0-9a-f]{6}$/i.test(body.col))return E('?');u.eq.col=body.col;sync(u);await su(u.nick,u);await sl();return J({me:pub(u)});}
   return E('?');
  }
@@ -389,4 +391,5 @@ export async function onRequest({request:req,env,params}){
  if(path==='deluser'){delete lb[nick];await K.delete('u:'+nick);await sl();return J({ok:1});}
  return E('?');
 }
+
 
