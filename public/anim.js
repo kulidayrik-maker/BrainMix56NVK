@@ -169,7 +169,9 @@ ${EYES(-7,3,-28,1.7,2.4)}<circle cx="-8" cy="-21.5" r=".8" fill="#e8587a"/><circ
  PETS.p8=PETS.p5.replaceAll('#3fbf6a','#f4b323').replaceAll('#1d7f43','#b87900').replaceAll('#2fa75a','#e9a400').replaceAll('#c6f5a8','#fff0a6').replace(/<\/g>$/,'<path class="avtw" d="M-8 -43L-5 -50L-1 -43L5 -47L4 -40Z" fill="#ffd84a"/><path class="avtw" d="M-18 -35l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="#fff3a0"/></g>');
  Object.assign(BGFX,{
   b6:sp(16,k=>`<circle class="avfa" cx="${(k*37+9)%96+2}" cy="-6" r="${k%3?1.3:2.1}" fill="#fff" style="animation-duration:${(3.5+k%5*.8).toFixed(1)}s;animation-delay:-${(k*.55).toFixed(2)}s"/>`),
-  b7:`<g class="avrb" fill="none" stroke-width="5" opacity=".75"><path d="M6 108Q50 8 94 108" stroke="#ff647a"/><path d="M13 108Q50 22 87 108" stroke="#ffb84d"/><path d="M20 108Q50 36 80 108" stroke="#ffe066"/><path d="M27 108Q50 50 73 108" stroke="#39db8a"/><path d="M34 108Q50 64 66 108" stroke="#35c9ff"/></g><ellipse class="avdr" cx="22" cy="104" rx="16" ry="6" fill="#fff" opacity=".7"/><ellipse class="avdr" cx="80" cy="100" rx="14" ry="5" fill="#fff" opacity=".6" style="animation-delay:-4s"/>`
+  b7:`<g class="avrb" fill="none" stroke-width="5" opacity=".75"><path d="M6 108Q50 8 94 108" stroke="#ff647a"/><path d="M13 108Q50 22 87 108" stroke="#ffb84d"/><path d="M20 108Q50 36 80 108" stroke="#ffe066"/><path d="M27 108Q50 50 73 108" stroke="#39db8a"/><path d="M34 108Q50 64 66 108" stroke="#35c9ff"/></g><ellipse class="avdr" cx="22" cy="104" rx="16" ry="6" fill="#fff" opacity=".7"/><ellipse class="avdr" cx="80" cy="100" rx="14" ry="5" fill="#fff" opacity=".6" style="animation-delay:-4s"/>`,
+   b8:`<g class="avdr" opacity=".9"><path d="M22 14L10 34H17L5 49H16L2 66H42L28 49H39L27 34H34Z" fill="#43c98b" stroke="#b6ffe0" stroke-opacity=".55" stroke-width="1.5"/><rect x="19" y="64" width="7" height="10" rx="2" fill="#a96b45"/><path class="avtw" d="M22 6l2 4 4 .5-3 3 .7 4.5-3.7-2-3.7 2 .7-4.5-3-3 4-.5z" fill="#ffe785"/><circle cx="14" cy="39" r="2.4" fill="#ff7991"/><circle cx="29" cy="48" r="2.4" fill="#6be4ff"/><circle cx="13" cy="57" r="2.4" fill="#ffd76a"/><path d="M79 28L69 45H75L64 58H73L60 74H97L84 58H93L82 45H88Z" fill="#238f6a" stroke="#a8f4ce" stroke-opacity=".5" stroke-width="1.2"/><rect x="76" y="72" width="6" height="8" rx="2" fill="#a96b45"/><circle cx="74" cy="49" r="2" fill="#ffd76a"/><circle cx="84" cy="61" r="2" fill="#ff7991"/><circle class="avfa" cx="54" cy="15" r="1.5" fill="#fff"/><circle class="avfa" cx="91" cy="18" r="1.5" fill="#fff"/></g>`
+
  });
 
  /* ---------- v15: анімації героя (слот «Анімація») та аури (слот «Аура») ---------- */
@@ -235,6 +237,8 @@ ${EYES(-7,3,-28,1.7,2.4)}<circle cx="-8" cy="-21.5" r=".8" fill="#e8587a"/><circ
 <path d="M50 54Q48 59 51 59" stroke="#0004" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M42 65Q50 72 58 65" stroke="#7a2a3a" stroke-width="2.4" fill="none" stroke-linecap="round"/>${face}${hat}</g></g>${HAND[q.anim]?HAND[q.anim](col):''}</svg>`};
  /* значок предмета для магазину */
  window.ico=i=>{
+     if(i.id==='b8')return `<svg width="66" height="64" viewBox="0 0 66 64" role="img" aria-label="Новорічна ялинка"><defs><linearGradient id="shopb8" x2="0" y2="1"><stop stop-color="#1b6550"/><stop offset="1" stop-color="#123249"/></linearGradient></defs><rect width="66" height="64" rx="14" fill="url(#shopb8)"/><path d="M33 8 22 25h7L17 39h10L13 52h40L39 39h10L37 25h7Z" fill="#43c98b" stroke="#b6ffe0" stroke-width="1.2"/><rect x="30" y="50" width="6" height="8" rx="1" fill="#a96b45"/><path d="m33 2 2 4 4 .5-3 3 .6 4-3.6-2-3.6 2 .6-4-3-3 4-.5z" fill="#ffe785"/><circle cx="27" cy="28" r="2" fill="#ff7991"/><circle cx="39" cy="38" r="2" fill="#6be4ff"/><circle cx="25" cy="44" r="2" fill="#ffd76a"/></svg>`;
+
   if(i.s==='anim')return av({anim:i.id,col:COLS[1],hair:0},62);
   if(i.s==='aura')return av({aura:i.id,bg:'b1',col:COLS[1],hair:0},62);
   if(PETS[i.id])return `<svg viewBox="-24 -52 58 56" width="66" height="64">${PETS[i.id]}</svg>`;
@@ -243,3 +247,4 @@ ${EYES(-7,3,-28,1.7,2.4)}<circle cx="-8" cy="-21.5" r=".8" fill="#e8587a"/><circ
   if(HATS[i.id])return `<svg viewBox="12 -2 76 46" width="88" height="53">${HATS[i.id]}</svg>`;
   return `<span class="avico">${i.e}</span>`};
 })();
+

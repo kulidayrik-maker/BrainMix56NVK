@@ -17,6 +17,7 @@ async function mk(env,p){const b=btoa(unescape(encodeURIComponent(JSON.stringify
 async function ck(env,req){const [b,s]=(req.headers.get('authorization')||'').slice(7).split('.');if(!s||s!==await sig(env,b))return null;try{const p=JSON.parse(decodeURIComponent(escape(atob(b))));return p.e>Date.now()?p:null}catch{return null}}
 
 const LGS=['de','es'];
+const CHRISTMAS_TREE_BG={id:'b8',s:'bg',e:'🎄',n:'Новорічна ялинка',p:65,k:'#103f3b,#164e36',v:33};
 const GOLD_DRAGON={id:'p8',s:'pet',e:'🐉',n:'Золотий дракон',p:1000,v:18};
 const CAPYBARA_SHOP={id:'pcap',s:'pet',e:'🦫',n:'Капібара з апельсином',p:350,v:32};const SANTA_SHOP=[{id:'f6',s:'face',e:'🧔🏻',n:'Борода Діда Мороза',p:90,v:21},{id:'santa_suit',s:'outfit',e:'🎅',n:'Костюм Діда Мороза',p:180,v:21}];
 const SANTA_LIMITED=[{id:'winter_cape',s:'outfit',e:'🧥',n:'Святковий плащ Північного сяйва',p:0,v:22,limited:true},{id:'a12',s:'aura',e:'🌌',n:'Аура Полярного сяйва',p:0,v:22,limited:true}];
@@ -129,6 +130,7 @@ export async function onRequest({request:req,env,params}){
  if((db.sv||0)<28){const i=db.shop.findIndex(x=>x.id===ORANGE_HOLIDAY_SHIRT.id);if(i<0)db.shop.push(ORANGE_HOLIDAY_SHIRT);else db.shop[i]=ORANGE_HOLIDAY_SHIRT;db.sv=28;await sv()}
  if((db.sv||0)<30){for(const it of WINTER_DROP){const i=db.shop.findIndex(x=>x.id===it.id);if(i<0)db.shop.push(it);else db.shop[i]=it}db.sv=30;await sv()}
  if((db.sv||0)<31){const i=db.shop.findIndex(x=>x.id===SIX_SEVEN_ANIM.id);if(i<0)db.shop.push(SIX_SEVEN_ANIM);else db.shop[i]=SIX_SEVEN_ANIM;db.sv=31;await sv()}  if((db.sv||0)<32){const i=db.shop.findIndex(x=>x.id===CAPYBARA_SHOP.id);if(i<0)db.shop.push(CAPYBARA_SHOP);else db.shop[i]=CAPYBARA_SHOP;db.sv=32;await sv()}
+  if((db.sv||0)<33||!db.shop.some(x=>x.id===CHRISTMAS_TREE_BG.id)){const i=db.shop.findIndex(x=>x.id===CHRISTMAS_TREE_BG.id);if(i<0)db.shop.push(CHRISTMAS_TREE_BG);else db.shop[i]=CHRISTMAS_TREE_BG;db.sv=33;await sv()}
  const gu=async n=>{const u=JSON.parse(await K.get('u:'+n)||'null');if(u&&(typeof u.eq!=='object'||!u.eq))u.eq={};return u},su=(n,u)=>K.put('u:'+n,JSON.stringify(u));
  const pub=u=>({nick:u.nick,coins:u.coins,xp:u.xp,own:u.own,eq:u.eq,st:u.st,lang:u.lang,br:Math.max(0,3-(u.bd&&u.bd.d===td()?u.bd.n:0)),wheelReady:u.wd!==td(),bc:u.bc||[],sk:skv(u),dq:dqv(u)});
  const can=s=>A&&A.r==='t'&&(A.s==='admin'||A.s===s),adm=A&&A.r==='t'&&A.s==='admin';
@@ -387,3 +389,4 @@ export async function onRequest({request:req,env,params}){
  if(path==='deluser'){delete lb[nick];await K.delete('u:'+nick);await sl();return J({ok:1});}
  return E('?');
 }
+
